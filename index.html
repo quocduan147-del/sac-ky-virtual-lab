@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SacKy Virtual Lab — Phòng Thí Nghiệm Sắc Ký Ảo (GC • HPLC • IC) Tích Hợp Gemini AI</title>
+  <meta name="description" content="Phần mềm mô phỏng thực hành Sắc ký khí (GC), Sắc ký lỏng (HPLC) và Sắc ký trao đổi ion (IC) tích hợp trực tiếp Google Gemini AI đọc đề ngoài chương trình và trợ giảng thời gian thực." />
+  <style>
+    :root {
+      --bg-page: #f6f7f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eff2f6;
+      --bg-input: #ffffff;
+      --border-subtle: #dde3ec;
+      --border-strong: #c3cddb;
+      --text-primary: #141b26;
+      --text-secondary: #4a5568;
+      --text-muted: #6b778c;
+      --accent: #0f62fe;
+      --accent-hover: #004ce6;
+      --accent-fg: #ffffff;
+      --accent-soft: rgba(15, 98, 254, 0.09);
+      --status-ok: #0d8a59;
+      --status-ok-bg: rgba(13, 138, 89, 0.11);
+      --status-warn: #b76e00;
+      --status-warn-bg: rgba(183, 110, 0, 0.12);
+      --status-err: #c92a2a;
+      --status-err-bg: rgba(201, 42, 42, 0.11);
+      --chart-1: #0f62fe;
+      --chart-2: #d97706;
+      --chart-3: #0d8a59;
+      --chart-4: #be185d;
+      --chart-5: #0891b2;
+      --chart-6: #65a30d;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --shadow-card: 0 1px 3px rgba(16, 24, 40, 0.05), 0 1px 2px rgba(16, 24, 40, 0.03);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0e131b;
+      --bg-surface: #161d29;
+      --bg-subtle: #1e2736;
+      --bg-input: #111722;
+      --border-subtle: #283347;
+      --border-strong: #384761;
+      --text-primary: #edf2f7;
+      --text-secondary: #b4c0d3;
+      --text-muted: #8494ad;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-fg: #ffffff;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --status-ok: #34d399;
+      --status-ok-bg: rgba(52, 211, 153, 0.14);
+      --status-warn: #fbbf24;
+      --status-warn-bg: rgba(251, 191, 36, 0.14);
+      --status-err: #f87171;
+      --status-err-bg: rgba(248, 113, 113, 0.14);
+      --chart-1: #60a5fa;
+      --chart-2: #fbbf24;
+      --chart-3: #34d399;
+      --chart-4: #f472b6;
+      --chart-5: #22d3ee;
+      --chart-6: #a3e635;
+      --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    @media (min-width: 768px) { .app-container { padding: 22px 24px 48px; } }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle);
+    }
+    .brand-title { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em; }
+    .brand-subtitle { margin: 2px 0 0; font-size: 0.82rem; color: var(--text-muted); }
+    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .mode-tabs {
+      display: inline-flex; background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); padding: 4px; gap: 4px; overflow-x: auto; max-width: 100%;
+    }
+    .mode-tab {
+      border: none; background: transparent; color: var(--text-secondary); font-family: inherit;
+      font-size: 0.82rem; font-weight: 600; padding: 7px 13px; border-radius: var(--radius-sm);
+      cursor: pointer; white-space: nowrap; transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .mode-tab:hover { color: var(--text-primary); background: var(--bg-subtle); }
+    .mode-tab.active { background: var(--accent); color: var(--accent-fg); }
+
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow-card);
+    }
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border-subtle);
+    }
+    .card-title { margin: 0; font-size: 0.95rem; font-weight: 650; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-family: inherit; font-size: 0.8rem; font-weight: 600; padding: 7px 13px;
+      border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle); color: var(--text-primary); cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-warn { background: var(--status-warn-bg); border-color: transparent; color: var(--status-warn); }
+    .btn-ghost { background: transparent; border-color: var(--border-subtle); color: var(--text-secondary); }
+    .btn-sm { padding: 4px 10px; font-size: 0.76rem; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 600; background: var(--bg-subtle);
+      color: var(--text-secondary); border: 1px solid var(--border-subtle);
+    }
+    .pill-ok { background: var(--status-ok-bg); color: var(--status-ok); border-color: transparent; }
+    .pill-warn { background: var(--status-warn-bg); color: var(--status-warn); border-color: transparent; }
+    .pill-err { background: var(--status-err-bg); color: var(--status-err); border-color: transparent; }
+
+    .api-drawer {
+      background: var(--bg-subtle); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md); padding: 14px 16px;
+    }
+    .api-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+    @media (min-width: 768px) { .api-grid { grid-template-columns: 1.5fr 1fr auto; align-items: end; } }
+
+    .field-label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 5px; }
+    .field-hint { font-size: 0.76rem; color: var(--text-muted); margin: 2px 0 6px; }
+    .input, .select, .textarea {
+      width: 100%; font-family: inherit; font-size: 0.82rem; color: var(--text-primary);
+      background: var(--bg-input); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm); padding: 7px 10px;
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+    .textarea { resize: vertical; min-height: 76px; line-height: 1.5; }
+    .range-slider { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .uploader-split { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 768px) { .uploader-split.has-image { grid-template-columns: 260px 1fr; } }
+    .img-preview-box {
+      background: var(--bg-subtle); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm); padding: 8px; text-align: center;
+    }
+    .img-preview-box img { max-width: 100%; max-height: 175px; object-fit: contain; border-radius: 4px; }
+
+    .workspace-grid { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    @media (min-width: 1024px) { .workspace-grid { grid-template-columns: 420px 1fr; } }
+    .control-group { padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--border-subtle); }
+
+    .analyte-grid {
+      display: grid; grid-template-columns: 1fr; gap: 6px;
+      max-height: 250px; overflow-y: auto; padding-right: 2px;
+    }
+    @media (min-width: 480px) { .analyte-grid { grid-template-columns: 1fr 1fr; } }
+    .analyte-item {
+      display: flex; align-items: flex-start; gap: 7px; padding: 7px 8px;
+      border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);
+      background: var(--bg-input); cursor: pointer; font-size: 0.78rem;
+    }
+    .analyte-item:hover { border-color: var(--border-strong); }
+    .analyte-item input[type="checkbox"] { margin-top: 2px; accent-color: var(--accent); }
+    .analyte-name { display: block; font-weight: 600; line-height: 1.3; }
+    .analyte-name.trap { color: var(--status-warn); }
+    .analyte-tag { display: block; font-size: 0.72rem; color: var(--text-muted); margin-top: 1px; }
+
+    .sop-box {
+      background: var(--bg-subtle); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.81rem;
+    }
+    .quant-box {
+      margin-top: 8px; background: var(--accent-soft); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm); padding: 10px 12px; font-family: var(--font-mono); font-size: 0.78rem;
+    }
+
+    .canvas-wrap { width: 100%; overflow-x: auto; }
+    #chromCanvas { width: 100%; height: 280px; display: block; }
+    .legend-strip {
+      display: flex; flex-wrap: wrap; gap: 12px; padding-top: 10px; margin-top: 8px;
+      border-top: 1px solid var(--border-subtle); font-size: 0.78rem;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    .metrics-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left; }
+    .metrics-table th { padding: 8px; color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+    .metrics-table td { padding: 8px; border-bottom: 1px solid var(--border-subtle); }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .diag-stack { display: flex; flex-direction: column; gap: 10px; }
+    .diag-card {
+      background: var(--bg-subtle); border: 1px solid var(--border-subtle);
+      border-left-width: 4px; border-radius: var(--radius-sm); padding: 11px 13px; font-size: 0.82rem;
+    }
+    .diag-card.ok { border-left-color: var(--status-ok); }
+    .diag-card.warn { border-left-color: var(--status-warn); }
+    .diag-card.err { border-left-color: var(--status-err); }
+
+    .sync-coach-card {
+      background: var(--bg-subtle); border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md); padding: 13px 15px; font-size: 0.82rem;
+    }
+    .knowledge-split {
+      display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px;
+      padding-top: 10px; border-top: 1px solid var(--border-subtle);
+    }
+    @media (min-width: 768px) { .knowledge-split { grid-template-columns: 1fr 1fr; } }
+    .knowledge-box { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px 12px; }
+
+    .chat-section { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+    .chip-btn {
+      font-family: inherit; font-size: 0.76rem; background: var(--bg-subtle); color: var(--text-primary);
+      border: 1px solid var(--border-subtle); border-radius: 999px; padding: 5px 11px; cursor: pointer;
+    }
+    .chip-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    .chat-thread {
+      background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+      padding: 12px; max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+    }
+    .msg-row { display: flex; }
+    .msg-row.user { justify-content: flex-end; }
+    .msg-row.ai { justify-content: flex-start; }
+    .msg-bubble { max-width: 92%; padding: 10px 13px; border-radius: var(--radius-md); font-size: 0.83rem; line-height: 1.55; }
+    .msg-row.user .msg-bubble { background: var(--accent); color: var(--accent-fg); max-width: 82%; }
+    .msg-row.ai .msg-bubble { background: var(--bg-surface); border: 1px solid var(--border-subtle); }
+    .msg-bubble p { margin: 0 0 6px; }
+    .msg-bubble p:last-child { margin-bottom: 0; }
+    .msg-bubble ul, .msg-bubble ol { margin: 4px 0 8px; padding-left: 20px; }
+    .msg-bubble code { font-family: var(--font-mono); font-size: 0.78rem; background: var(--bg-subtle); padding: 1px 5px; border-radius: 4px; }
+
+    .chat-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    @media (min-width: 640px) { .chat-form { flex-direction: row; } }
+    .hidden { display: none !important; }
+    .flex-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+
+    <header class="topbar">
+      <div>
+        <h1 class="brand-title">SacKy Virtual Lab (GC • HPLC • IC)</h1>
+        <p class="brand-subtitle">
+          Mô phỏng thực hành Sắc ký đồng bộ đề bài &amp; Trợ giảng AI Gemini trực tiếp ngay dưới giản đồ
+        </p>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="aiStatusPill" class="pill pill-warn">🟡 Chưa gắn Key (Offline)</span>
+        <span id="quotaCounterPill" class="pill mono">Hôm nay: 0 lượt | ~0 tokens</span>
+        <button id="apiDrawerToggleBtn" type="button" class="btn btn-primary">
+          🔑 Cài đặt AI Gemini
+        </button>
+        <button id="themeToggleBtn" type="button" class="btn btn-ghost">
+          ☀️ Giao diện Sáng
+        </button>
+      </div>
+    </header>
+
+    <section id="apiDrawer" class="api-drawer hidden" aria-label="Cài đặt Gemini API Key">
+      <div class="flex-between">
+        <strong>🔑 Kết nối não AI Google Gemini (Lưu bảo mật trên trình duyệt riêng của bạn)</strong>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="btn btn-sm">
+          Lấy API Key miễn phí trên Google AI Studio ↗
+        </a>
+      </div>
+      <p class="field-hint">
+        Mã API Key chỉ nằm trong <code>localStorage</code> trên máy của bạn, tuyệt đối không lưu lên GitHub. Lưu ý: nếu đang mở trong khung Xem Trước khóa mạng (CSP) của Antigravity, hãy tải file <code>.html</code> này về mở bằng Chrome trên máy bạn (hoặc mở qua link GitHub Pages) để gọi mạng Gemini API trực tiếp!
+      </p>
+
+      <div class="api-grid">
+        <div>
+          <label for="apiKeyInput" class="field-label">Mã Gemini API Key (AIzaSy...)</label>
+          <input id="apiKeyInput" type="password" class="input mono" placeholder="Dán mã Gemini API Key của bạn vào đây..." autocomplete="off" />
+        </div>
+
+        <div>
+          <label for="modelSelect" class="field-label">Dòng Model Gemini</label>
+          <select id="modelSelect" class="select">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Khuyên dùng - ~500 câu Free/ngày)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Tiết kiệm &amp; Ổn định)</option>
+            <option value="gemini-3.6-flash">gemini-3.6-flash (Suy luận sâu cho đề khó)</option>
+            <option value="custom">Tự nhập mã Model khác...</option>
+          </select>
+          <input id="customModelInput" type="text" class="input mono hidden" style="margin-top:6px;" placeholder="VD: gemini-3.8-flash" />
+        </div>
+
+        <div style="display:flex;gap:6px;">
+          <button id="saveApiBtn" type="button" class="btn btn-primary">Lưu &amp; Kiểm tra Key</button>
+          <button id="clearApiBtn" type="button" class="btn btn-ghost">Xóa Key</button>
+        </div>
+      </div>
+      <div id="apiTestStatus" class="field-hint" style="margin-top:8px;margin-bottom:0;"></div>
+    </section>
+
+    <nav class="flex-between" aria-label="Chọn hệ thống máy sắc ký">
+      <div class="mode-tabs" role="tablist">
+        <button id="tab_gc" type="button" class="mode-tab active">1. Sắc Ký Khí (GC)</button>
+        <button id="tab_hplc" type="button" class="mode-tab">2. Sắc Ký Lỏng (HPLC)</button>
+        <button id="tab_ic" type="button" class="mode-tab">3. Sắc Ký Trao Đổi Ion (IC)</button>
+      </div>
+      <span id="syncStatusPill" class="pill">Đang đồng bộ: Bài mặc định</span>
+    </nav>
+
+    <section class="card" aria-labelledby="uploadHeading">
+      <div class="card-header" style="margin-bottom:8px;">
+        <h2 id="uploadHeading" class="card-title">
+          📥 Khung Tải Bài Tập (Trong &amp; Ngoài Chương Trình) — Đồng Bộ Toàn Trang Web
+        </h2>
+        <button id="toggleUploadBtn" type="button" class="btn btn-sm btn-ghost">Thu gọn ▲</button>
+      </div>
+
+      <div id="uploadBody">
+        <p class="field-hint" style="margin-top:0;">
+          Tải <strong>ảnh chụp đề thi (<code>.png, .jpg</code>)</strong> hoặc <strong>dán bài tập bất kỳ</strong> — toàn bộ danh sách chất, quy trình vận hành (SOP), sắc ký đồ và khung chat AI bên dưới sẽ đồng bộ ngay lập tức!
+        </p>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px;">
+          <label class="btn btn-sm" style="cursor:pointer;">
+            📁 Tải file chữ / Ảnh đề thi (.png, .jpg, .txt)
+            <input id="exerciseFileInput" type="file" accept=".txt,.md,.json,.csv,image/*" class="hidden" />
+          </label>
+          <span class="field-hint" style="margin:0;">Nạp nhanh đề mẫu:</span>
+          <button type="button" data-sample-ex="exam_q4" class="btn btn-sm btn-ghost">📄 Đề thi Câu 4 (Tính R, n, h)</button>
+          <button type="button" data-sample-ex="exam_q5" class="btn btn-sm btn-ghost">📄 Đề thi Câu 5 (9 chất GC)</button>
+          <button type="button" data-sample-ex="ext_hplc_afl" class="btn btn-sm btn-ghost">📄 Ngoài CT: HPLC Aflatoxin &amp; Paraben</button>
+          <button type="button" data-sample-ex="ext_ic_water" class="btn btn-sm btn-ghost">📄 Mở rộng IC: 6 Anion nước thải</button>
+        </div>
+
+        <div id="uploaderSplit" class="uploader-split">
+          <div id="uploadedImageWrap" class="img-preview-box hidden">
+            <div class="flex-between" style="margin-bottom:6px;font-size:0.76rem;">
+              <strong>Ảnh đề thi đính kèm:</strong>
+              <button id="closeImgPreviewBtn" type="button" class="btn btn-sm btn-ghost">✕ Bỏ ảnh</button>
+            </div>
+            <img id="uploadedImageEl" alt="Ảnh đề bài tải lên" />
+          </div>
+
+          <div>
+            <textarea id="exerciseTextarea" class="textarea" placeholder="Dán đề bài bất kỳ (trong hoặc ngoài chương trình) hoặc tải ảnh đề thi ở nút trên rồi bấm Đồng Bộ..."></textarea>
+            <div class="flex-between" style="margin-top:8px;">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button id="syncPracticeBtn" type="button" class="btn btn-primary">
+                  ⚡ Đọc Đề &amp; Đồng Bộ Để Tôi Tự Vận Hành Chạy Thử
+                </button>
+                <button id="syncSolveBtn" type="button" class="btn">
+                  ✅ Đồng Bộ &amp; Chạy Luôn Cấu Hình Chuẩn
+                </button>
+              </div>
+              <span id="parseFeedbackText" class="field-hint" style="margin:0;"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Quy trình vận hành chuẩn SOP">
+      <div class="flex-between" style="margin-bottom:10px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;flex:1;">
+          <label for="missionSelect" style="font-size:0.78rem;font-weight:700;color:var(--text-muted);white-space:nowrap;">
+            QUY TRÌNH ĐANG ĐỒNG BỘ (SOP):
+          </label>
+          <select id="missionSelect" class="select" style="max-width:520px;"></select>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button id="applySolutionBtn" type="button" class="btn btn-sm">Điền cấu hình chuẩn</button>
+          <button id="injectBugBtn" type="button" class="btn btn-sm btn-warn">Thử chạy sai để xem hướng dẫn sửa</button>
+        </div>
+      </div>
+
+      <div id="missionGuideBox" class="sop-box"></div>
+      <div id="quantMathBox" class="quant-box hidden"></div>
+    </section>
+
+    <div class="workspace-grid">
+
+      <section class="card" aria-labelledby="setupTitle">
+        <div class="card-header">
+          <h2 id="setupTitle" class="card-title">Cài đặt Máy Sắc Ký Khí (GC)</h2>
+          <button id="runBtn" type="button" class="btn btn-primary">▶ Tiêm Mẫu &amp; Chạy</button>
+        </div>
+
+        <div>
+          <div class="flex-between">
+            <span class="field-label" style="margin:0;">Bước 1: Chọn các chất bỏ vào lọ mẫu</span>
+            <button id="clearAnalytesBtn" type="button" class="btn btn-sm btn-ghost">Bỏ chọn hết</button>
+          </div>
+          <p class="field-hint">Có sẵn cả chất đúng, chất bẫy và các chất mới do AI trích xuất từ đề tải lên.</p>
+          <div id="analyteList" class="analyte-grid"></div>
+        </div>
+
+        <div class="control-group">
+          <label for="solventSelect" class="field-label">Bước 2: Chọn dung môi hòa tan mẫu</label>
+          <select id="solventSelect" class="select"></select>
+        </div>
+
+        <div class="control-group">
+          <label for="columnSelect" class="field-label">Bước 3: Chọn Cột tách (Pha tĩnh - SP)</label>
+          <select id="columnSelect" class="select"></select>
+          <div class="flex-between" style="margin-top:8px;">
+            <span style="font-size:0.8rem;color:var(--text-secondary);">Chiều dài cột tách (L):</span>
+            <select id="colLengthSelect" class="select" style="width:auto;"></select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="mobilePhaseSelect" class="field-label">Bước 4: Pha động (MP) &amp; Thông số chạy</label>
+          <select id="mobilePhaseSelect" class="select"></select>
+
+          <div id="gcTempModeWrap" class="flex-between" style="margin-top:8px;">
+            <span style="font-size:0.8rem;color:var(--text-secondary);">Chế độ nhiệt lò GC:</span>
+            <select id="gcTempModeSelect" class="select" style="width:auto;">
+              <option value="iso">Đẳng nhiệt (Isothermal)</option>
+              <option value="grad">Gradient nhiệt độ (Tăng dần)</option>
+            </select>
+          </div>
+
+          <div style="margin-top:10px;">
+            <div class="flex-between" style="font-size:0.8rem;">
+              <span id="slider1Label" style="color:var(--text-secondary);">Nhiệt độ lò cột:</span>
+              <strong id="slider1Val" class="mono">70 °C</strong>
+            </div>
+            <input id="slider1" type="range" min="50" max="310" step="5" value="70" class="range-slider" />
+          </div>
+
+          <div style="margin-top:8px;">
+            <div class="flex-between" style="font-size:0.8rem;">
+              <span id="slider2Label" style="color:var(--text-secondary);">Tốc độ dòng:</span>
+              <strong id="slider2Val" class="mono">26 cm/s</strong>
+            </div>
+            <input id="slider2" type="range" min="6" max="60" step="2" value="26" class="range-slider" />
+          </div>
+
+          <div class="flex-between" style="margin-top:8px;">
+            <span style="font-size:0.8rem;color:var(--text-secondary);">Lượng mẫu tiêm:</span>
+            <select id="loadSelect" class="select" style="width:auto;">
+              <option value="normal">Vừa chuẩn (Peak đối xứng)</option>
+              <option value="overload">Quá tải cột (Gây kéo đuôi Tailing)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="detectorSelect" class="field-label">Bước 5: Chọn Đầu dò phát hiện (Detector)</label>
+          <select id="detectorSelect" class="select"></select>
+        </div>
+      </section>
+
+      <div style="display:flex;flex-direction:column;gap:16px;min-width:0;">
+
+        <section class="card" aria-label="Sắc ký đồ thu được">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Sắc Ký Đồ Thu Được (Chromatogram)</h2>
+              <span style="font-size:0.76rem;color:var(--text-muted);">Cửa sổ quan sát: 0 – 15 phút (Tốn 0 token khi vặn nút chạy thử)</span>
+            </div>
+            <span id="overallStatusBadge" class="pill pill-ok">Đang tính...</span>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="chromCanvas"></canvas>
+          </div>
+
+          <div id="peakLegend" class="legend-strip"></div>
+        </section>
+
+        <section class="card" aria-label="Bảng thông số Peak và độ phân giải">
+          <div class="card-header">
+            <h3 class="card-title">Bảng Thông Số Peak &amp; Kiểm Tra Độ Phân Giải (R ≥ 1.5)</h3>
+            <span id="deadTimeBadge" class="mono" style="font-size:0.78rem;color:var(--text-muted);"></span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="metrics-table">
+              <thead>
+                <tr>
+                  <th>Peak / Chất</th>
+                  <th class="mono">tR (phút)</th>
+                  <th class="mono">wb (phút)</th>
+                  <th class="mono">Hệ số k</th>
+                  <th class="mono">Số đĩa n</th>
+                  <th>Độ phân giải R (với peak trước)</th>
+                </tr>
+              </thead>
+              <tbody id="metricsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <section class="card" aria-labelledby="coachHeading">
+      <div class="card-header">
+        <h2 id="coachHeading" class="card-title">
+          Lời Giải Thích, Hướng Dẫn Chạy Lại &amp; Hỏi Đáp Trực Tiếp Cùng Gemini AI
+        </h2>
+        <span id="diagCountBadge" class="pill"></span>
+      </div>
+
+      <div id="diagnosticList" class="diag-stack"></div>
+
+      <div class="chat-section">
+        <div class="flex-between">
+          <div>
+            <h3 class="card-title">💬 Hỏi Đáp Tại Chỗ Với Thầy Giáo Gemini (Đọc trực tiếp sắc ký đồ đang chạy)</h3>
+            <p class="field-hint" style="margin-bottom:0;">
+              Hỏi bất kỳ câu hỏi trong hay ngoài chương trình (VD: <em>"Tại sao tăng cột lên 60m mà không giảm?"</em>, <em>"Đề ngoài chương trình vừa tải giải thích sao?"</em>).
+            </p>
+          </div>
+          <button id="clearChatBtn" type="button" class="btn btn-sm btn-ghost">Làm mới hội thoại</button>
+        </div>
+
+        <div id="tutorQuickChips" class="quick-chips"></div>
+
+        <div id="tutorChatHistory" class="chat-thread"></div>
+
+        <form id="tutorForm" class="chat-form">
+          <input
+            id="tutorInput"
+            type="text"
+            class="input"
+            autocomplete="off"
+            placeholder="Nhập câu hỏi bất kỳ cho Thầy Giáo Gemini ngay tại đây..."
+          />
+          <button id="sendChatBtn" type="submit" class="btn btn-primary" style="white-space:nowrap;">
+            Gửi câu hỏi cho Gemini
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    window.SLIDE_KNOWLEDGE_PROMPT = `
+BẠN LÀ "THẦY GIÁO AI CHUYÊN GIA SẮC KÝ", trợ giảng trực tiếp bên trong phần mềm "Phòng Thí Nghiệm Sắc Ký Ảo (GC - HPLC - IC)".
+Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng vào bản chất vật lý/hóa học, kết hợp:
+(1) Kiến thức chuẩn trong bộ 3 bài giảng của TS. Lê Tự Thành:
+  - Đại cương Sắc ký (sacky.pdf, Slides 1-34): Pha động (MP) cuốn chất, Pha tĩnh (SP) giữ chất. Chất tương tác mạnh với SP ra sau (tR lớn), yếu ra trước (tR nhỏ).
+    + Thời gian lưu thực: t'R = tR - tM (tM: thời gian chết). Hệ số dung tích: k = t'R / tM. Hệ số phân bố: Kpb = k * beta.
+    + Hệ số tách: alpha = t'B / t'A. Độ phân giải: R = 2(tRB - tRA)/(wA + wB), R >= 1.5 là tách hoàn toàn 100%.
+    + Số đĩa lý thuyết: n = 16(tR/wb)^2; Chiều cao đĩa: h = L/n (R tỉ lệ thuận với căn bậc hai của L!).
+    + Phương trình Van Deemter: h = A + B/u + C*u. Dạng peak: Gauss (A/B = 1 ± 0.1), Kéo đuôi Tailing (A < B), Fronting (A > B).
+  - Sắc ký khí GC (sacky.pdf, Slides 35-91): Chất bay hơi & bền nhiệt (<= 350°C). Chọn SP cùng độ phân cực mẫu (OV-1 không phân cực Tmax 350°C; OV-17 trung bình; Carbowax phân cực mạnh Tmax 250°C; PLOT tách khí). Cùng độ phân cực: sôi thấp ra trước. Đầu dò: FID (hữu cơ, mù CO2/NOx/H2O), ECD (nhạy Clo/Halogen), TCD (khí vô cơ CO2/NOx), MS (m/z).
+  - Sắc ký lỏng HPLC (sackylong.pdf): Hợp chất khó bay hơi/kém bền nhiệt ở nhiệt độ phòng. Pha thường (Silica phân cực, MP Hexane -> kém phân cực ra trước). Pha đảo (C18 kỵ nước, MP Nước+MeOH/ACN -> phân cực ra trước; muốn rút ngắn tR phải GIẢM độ phân cực MP tức tăng % ACN/MeOH). Đầu dò: UV-Vis, Huỳnh quang FLD (Aflatoxin), RID (Đường), LC-MS.
+  - Sắc ký trao đổi ion IC (traodoiion.pdf): Cationit (-SO3- mạnh dùng mọi pH; -COO- yếu chỉ dùng pH >= 7), Anionit (-NR3+). Điện tích lớn & bán kính hydrat hóa nhỏ -> giữ chặt (Al3+ > Ca2+ > K+ > NH4+ > Na+ > H+ > Li+; SO4^2- > NO3- > Br- > NO2- > Cl- > F-). Đầu dò độ dẫn điện.
+(2) Kiến thức mở rộng thực tế (Suppressor IC, QuEChERS, Headspace-GC, Cold Trapping, EPA/TCVN) & đọc kỹ thông số máy hiện tại đính kèm trong câu hỏi!`;
+
+    window.LAB_DB = {
+      gc: {
+        label: 'Máy Sắc Ký Khí (GC)',
+        yAxisLabel: 'Tín hiệu đầu dò GC (mV)',
+        analytes: [
+          { id: 'meoh', name: 'Methanol (CH₃OH)', tag: 'Cồn phân cực, Ts 65°C', type: 'volatile', bp: 64.7, polarity: 0.90, fid: 0.78, ecd: 0.01, tcd: 0.7, ms: 'm/z: 31 (100%), 32, 29, 15', waterSol: true },
+          { id: 'etoh', name: 'Ethanol (C₂H₅OH)', tag: 'Cồn phân cực, Ts 78°C', type: 'volatile', bp: 78.4, polarity: 0.85, fid: 0.86, ecd: 0.01, tcd: 0.7, ms: 'm/z: 31 (100%), 45, 46', waterSol: true },
+          { id: 'ipoh', name: 'Isopropanol (C₃H₇OH)', tag: 'Cồn phân cực, Ts 83°C', type: 'volatile', bp: 82.6, polarity: 0.78, fid: 0.90, ecd: 0.01, tcd: 0.7, ms: 'm/z: 45 (100%), 43', waterSol: true },
+          { id: 'hex', name: 'n-Hexane (C₆H₁₄)', tag: 'Không phân cực, Ts 69°C', type: 'volatile', bp: 68.7, polarity: 0.02, fid: 1.0, ecd: 0.01, tcd: 0.75, ms: 'm/z: 57 (100%), 43, 29, 86', waterSol: false },
+          { id: 'benz', name: 'Benzene (C₆H₆)', tag: 'Ít phân cực, Ts 80.1°C', type: 'volatile', bp: 80.1, polarity: 0.18, fid: 1.0, ecd: 0.02, tcd: 0.8, ms: 'm/z: 78 (100%), 51, 52', waterSol: false },
+          { id: 'cyhex', name: 'Cyclohexane (C₆H₁₂)', tag: 'Không phân cực, Ts 80.8°C', type: 'volatile', bp: 80.8, polarity: 0.04, fid: 1.0, ecd: 0.01, tcd: 0.75, ms: 'm/z: 56 (100%), 84, 41', waterSol: false },
+          { id: 'c15', name: 'Pentadecane (C₁₅H₃₂)', tag: 'Dầu nặng, Ts 270°C', type: 'volatile', bp: 270.0, polarity: 0.03, fid: 1.0, ecd: 0.01, tcd: 0.75, ms: 'm/z: 57, 71, 85, 212', waterSol: false },
+          { id: 'lindane', name: 'Lindane (γ-HCH - Có Clo)', tag: 'Thuốc trừ sâu, Ts 323°C', type: 'volatile', bp: 245.0, polarity: 0.42, fid: 0.45, ecd: 1.0, tcd: 0.65, ms: 'm/z: 181, 183, 219', waterSol: false },
+          { id: 'ddt', name: "p,p'-DDT (Có Clo)", tag: 'Thuốc trừ sâu, Ts 260°C', type: 'volatile', bp: 268.0, polarity: 0.38, fid: 0.50, ecd: 1.0, tcd: 0.65, ms: 'm/z: 235, 237, 165', waterSol: false },
+          { id: 'co2', name: 'Khí CO₂ (Vô cơ)', tag: 'Khí nhà kính', type: 'gas_inorg', bp: -50.0, polarity: 0.15, fid: 0.0, ecd: 0.02, tcd: 0.90, ms: 'm/z: 44 (100%), 28', waterSol: true },
+          { id: 'nox', name: 'Khí NO₂ (NOx - Vô cơ)', tag: 'Khí thải ống khói', type: 'gas_inorg', bp: 21.0, polarity: 0.35, fid: 0.0, ecd: 0.15, tcd: 0.85, ms: 'm/z: 30 (100%), 46', waterSol: true },
+          { id: 'nacl', name: '⚠️ Muối ăn NaCl (Bẫy!)', tag: 'Ion vô cơ, không bay hơi', type: 'non_volatile_salt', bp: 1465, polarity: 1.0, fid: 0, ecd: 0, tcd: 0, ms: '-' },
+          { id: 'glucose', name: '⚠️ Đường Glucose (Bẫy!)', tag: 'Kém bền nhiệt, cháy khét', type: 'thermal_labile', bp: 999, polarity: 0.95, fid: 0, ecd: 0, tcd: 0, ms: '-' }
+        ],
+        solvents: [
+          { id: 'none', name: 'Không dùng dung môi (Mẫu khí / Headspace / Tinh khiết)' },
+          { id: 'hexane', name: 'n-Hexane (Dung môi không phân cực - Rất phổ biến cho GC)' },
+          { id: 'acetone', name: 'Acetone / Diethyl Ether (Dễ bay hơi, hòa tan rộng)' },
+          { id: 'water', name: '⚠️ Nước cất H₂O (Bẫy: Hại cột mao quản GC & tắt lửa FID!)' }
+        ],
+        columns: [
+          { id: 'carbowax', name: 'Carbowax - Polyethylene glycol (Phân cực MẠNH, Tmax = 250°C)', polarity: 0.90, tmax: 250 },
+          { id: 'ov17', name: 'OV-17 - 50% Phenyl siloxan (Phân cực TRUNG BÌNH, Tmax = 320°C)', polarity: 0.45, tmax: 320 },
+          { id: 'ov1', name: 'OV-1 / SE-30 - Polydimethyl siloxan (KHÔNG phân cực, Tmax = 350°C)', polarity: 0.05, tmax: 350 },
+          { id: 'plot', name: 'Cột PLOT rây phân tử (Chuyên tách các chất khí CO₂, NOx)', polarity: 0.30, tmax: 300, isGasCol: true }
+        ],
+        lengths: [
+          { val: 15, name: '15 m (Ngắn - Ít đĩa lý thuyết)' },
+          { val: 30, name: '30 m (Cột mao quản tiêu chuẩn)' },
+          { val: 60, name: '60 m (Cột dài - Tăng độ phân giải R)' }
+        ],
+        mobilePhases: [
+          { id: 'he', name: 'Khí mang Helium (He - Tối ưu tốc độ cao, trơ)', A: 0.05, B: 14, C: 0.016 },
+          { id: 'h2', name: 'Khí mang Hydrogen (H₂ - Nhanh nhất, đường Van Deemter phẳng)', A: 0.05, B: 18, C: 0.011 },
+          { id: 'n2', name: 'Khí mang Nitrogen (N₂ - Bị bè peak nếu u > 22 cm/s)', A: 0.06, B: 7, C: 0.042 }
+        ],
+        detectors: [
+          { id: 'fid', name: 'FID - Đầu dò Ion hóa ngọn lửa (Chuẩn cho chất hữu cơ chứa C–H)' },
+          { id: 'ecd', name: 'ECD - Đầu dò Bắt giữ điện tử (Siêu nhạy chất chứa Clo/Halogen)' },
+          { id: 'tcd', name: 'TCD - Đầu dò Dẫn nhiệt (Đo được cả khí vô cơ CO₂, NOx)' },
+          { id: 'ms', name: 'MS - Đầu dò Khối phổ GC-MS (Vạn năng + Cho biết mảnh m/z)' }
+        ],
+        missions: [
+          {
+            id: 'gc_m1', shortLabel: 'GC Bài 1: Kiểm tra rượu giả',
+            title: 'Bài 1: Kiểm tra rượu giả (Tách Methanol độc ra khỏi Ethanol & Isopropanol)',
+            guideHtml: `<strong>Mục tiêu:</strong> Tách hoàn toàn (<code>R ≥ 1.5</code>) 3 cồn phân cực mạnh: <strong>Methanol, Ethanol, Isopropanol</strong>.<br/><strong>Cách vận hành:</strong> 1️⃣ Tick 3 cồn | 2️⃣ Dung môi: <strong>Không dùng</strong> | 3️⃣ Cột: <strong>Carbowax (30 m)</strong> | 4️⃣ Lò: <strong>Đẳng nhiệt 70 °C</strong>, He 26 cm/s | 5️⃣ Đầu dò: <strong>FID</strong>.`,
+            solution: { analytes: ['meoh', 'etoh', 'ipoh'], solvent: 'none', column: 'carbowax', length: 30, mp: 'he', tempMode: 'iso', s1: 70, s2: 26, load: 'normal', detector: 'fid' },
+            bugDemo: { analytes: ['meoh', 'etoh', 'nacl'], solvent: 'water', column: 'ov1', length: 15, mp: 'n2', tempMode: 'iso', s1: 190, s2: 52, load: 'overload', detector: 'ecd' },
+            slideKnowledge: 'Theo <strong>Slide 52, 57 & 59 (sacky.pdf)</strong>: Nhóm cồn (–OH) rất phân cực nên chọn cột <strong>Carbowax</strong> cùng độ phân cực mạnh. Methanol (65°C) ra trước Ethanol (78°C).',
+            extraKnowledge: 'Thực tế kiểm nghiệm rượu giả (TCVN / AOAC): Dùng <strong>Headspace-GC</strong> nung ấm lọ rượu kín ở 60°C rồi hút pha hơi để cặn đường không làm bẩn buồng tiêm.'
+          },
+          {
+            id: 'gc_m2', shortLabel: 'GC Bài 2: Thuốc trừ sâu Clo',
+            title: 'Bài 2: Rau nhiễm thuốc trừ sâu Họ Clo + Dầu nặng (Hexane, C15, Lindane, DDT)',
+            guideHtml: `<strong>Mục tiêu:</strong> Phân tích hỗn hợp có nhiệt độ sôi trải rộng từ 69°C đến >260°C.<br/><strong>Cách vận hành:</strong> 1️⃣ Tick <strong>Hexane, C15, Lindane, DDT</strong> | 2️⃣ Dung môi: <strong>Acetone</strong> | 3️⃣ Cột: <strong>OV-17 (30 m)</strong> | 4️⃣ Bật <strong>Gradient nhiệt độ (khởi đầu 70 °C)</strong> | 5️⃣ Đầu dò: <strong>MS</strong> (hoặc <strong>ECD</strong>).`,
+            solution: { analytes: ['hex', 'c15', 'lindane', 'ddt'], solvent: 'acetone', column: 'ov17', length: 30, mp: 'he', tempMode: 'grad', s1: 70, s2: 28, load: 'normal', detector: 'ms' },
+            bugDemo: { analytes: ['hex', 'lindane', 'ddt'], solvent: 'acetone', column: 'carbowax', length: 30, mp: 'he', tempMode: 'iso', s1: 290, s2: 28, load: 'normal', detector: 'fid' },
+            slideKnowledge: 'Theo <strong>Slide 42, 58, 68 & 82–83 (sacky.pdf)</strong>: Hỗn hợp Ts cách xa bắt buộc chạy <strong>Gradient nhiệt độ</strong>; không dùng cột Carbowax trên 250°C.',
+            extraKnowledge: 'Ngoài thực tế: Mẫu rau củ được chiết sạch bằng <strong>QuEChERS</strong> trước khi tiêm; khí mang qua <strong>Bẫy lọc Oxy & Ẩm (Slide 40)</strong>.'
+          },
+          {
+            id: 'gc_m3', shortLabel: 'GC Bài 3: Khí thải CO₂ & NOx',
+            title: 'Bài 3: Quan trắc khí thải ống khói (Tách Khí CO₂ và Khí NO₂)',
+            guideHtml: `<strong>Mục tiêu:</strong> Đo 2 khí vô cơ <strong>CO₂ và NO₂</strong>.<br/><strong>Cách vận hành:</strong> 1️⃣ Tick <strong>CO₂, NO₂</strong> | 2️⃣ <strong>Không dùng dung môi</strong> | 3️⃣ <strong>Cột PLOT (30 m)</strong> | 4️⃣ Lò <strong>60 °C</strong> | 5️⃣ Đầu dò <strong>TCD</strong>.`,
+            solution: { analytes: ['co2', 'nox'], solvent: 'none', column: 'plot', length: 30, mp: 'he', tempMode: 'iso', s1: 60, s2: 26, load: 'normal', detector: 'tcd' },
+            bugDemo: { analytes: ['co2', 'nox'], solvent: 'none', column: 'ov1', length: 15, mp: 'he', tempMode: 'iso', s1: 150, s2: 28, load: 'normal', detector: 'fid' },
+            slideKnowledge: 'Theo <strong>Slide 67 & 70 (sacky.pdf)</strong>: FID bị "mù" với khí vô cơ không cháy (CO₂, NOx) nên phải dùng <strong>TCD</strong> kết hợp cột <strong>PLOT</strong>.',
+            extraKnowledge: 'Nếu muốn đo CO₂ sub-ppm trên FID, máy GC gắn bộ xúc tác <strong>Methanizer (Ni/H₂ 380°C)</strong> khử CO₂ thành CH₄.'
+          }
+        ]
+      },
+
+      hplc: {
+        label: 'Máy Sắc Ký Lỏng (HPLC)',
+        yAxisLabel: 'Độ hấp thụ / Tín hiệu HPLC (mAU)',
+        analytes: [
+          { id: 'm_paraben', name: 'Methyl paraben', tag: 'Bảo quản mỹ phẩm, phân cực vừa', polarity: 0.62, uv: 0.95, fld: 0.15, rid: 0.55, ms: 'm/z: 152', isSugar: false },
+          { id: 'benzoic', name: 'Benzoic acid', tag: 'Bảo quản thực phẩm, vòng thơm', polarity: 0.50, uv: 0.90, fld: 0.10, rid: 0.50, ms: 'm/z: 122', isSugar: false },
+          { id: 'p_paraben', name: 'Propyl paraben', tag: 'Mạch C dài, kỵ nước hơn Methyl', polarity: 0.34, uv: 0.95, fld: 0.15, rid: 0.55, ms: 'm/z: 180', isSugar: false },
+          { id: 'aflatoxin', name: 'Aflatoxin B1 (Độc tố nấm mốc)', tag: 'Phát huỳnh quang cực mạnh', polarity: 0.42, uv: 0.65, fld: 1.0, rid: 0.20, ms: 'm/z: 312', isSugar: false },
+          { id: 'phenol_lc', name: 'Phenol (C₆H₅OH - Nhóm OH lộ)', tag: 'Liên kết H mạnh trên Silica', polarity: 0.78, uv: 0.88, fld: 0.35, rid: 0.50, ms: 'm/z: 94', isSugar: false },
+          { id: 'dtbp_lc', name: '2,6-Di-tert-butylphenol', tag: 'Kỵ nước lớn, LK H rất yếu (Slide 31)', polarity: 0.16, uv: 0.85, fld: 0.25, rid: 0.50, ms: 'm/z: 206', isSugar: false },
+          { id: 'fructose', name: 'Đường Fructose', tag: 'Rất phân cực, không hấp thụ UV', polarity: 0.93, uv: 0.0, fld: 0.0, rid: 0.92, ms: 'm/z: 180', isSugar: true },
+          { id: 'sucrose', name: 'Đường Sucrose (Đường mía)', tag: 'Rất phân cực, cần đầu dò RID', polarity: 0.96, uv: 0.0, fld: 0.0, rid: 0.95, ms: 'm/z: 342', isSugar: true },
+          { id: 'gas_ar_trap', name: '⚠️ Khí Argon Ar (Bẫy!)', tag: 'Chất khí trơ, tạo bọt khí hỏng bơm HPLC', polarity: 0.0, isGasTrap: true, uv: 0, fld: 0, rid: 0 }
+        ],
+        solvents: [
+          { id: 'meoh_h2o', name: 'Hỗn hợp Nước / Methanol hoặc Acetonitrile (Chuẩn cho Pha đảo & Amino)' },
+          { id: 'hexane_lc', name: 'n-Hexane khô (Chuẩn hòa tan mẫu cho HPLC Pha thường Silica)' },
+          { id: 'incompatible_oil', name: '⚠️ Dầu khoáng đặc không lọc (Bẫy: Nghẹt van Rheodyne & tắc cột 3 µm!)' }
+        ],
+        columns: [
+          { id: 'c18', name: 'Cột C18 / ODS (Pha ĐẢO - Kỵ nước, chất phân cực ra trước)', mode: 'rp' },
+          { id: 'silica', name: 'Cột Silica -SiOH (Pha THƯỜNG - Phân cực, chất kỵ nước ra trước)', mode: 'np' },
+          { id: 'amino', name: 'Cột Amino -NH₂ (Chuyên tách Đường Fructose, Sucrose - Slide 29)', mode: 'sugar' }
+        ],
+        lengths: [
+          { val: 100, name: '100 mm (Cột ngắn - Chạy nhanh)' },
+          { val: 150, name: '150 mm (Chuẩn Slide 26)' },
+          { val: 250, name: '250 mm (Cột dài - Độ phân giải cao)' }
+        ],
+        mobilePhases: [
+          { id: 'acn_buf', name: 'Acetonitrile (ACN) + Đệm H₃PO₄ / Nước (Chuẩn HPLC Pha đảo & Đường)', forMode: 'rp' },
+          { id: 'meoh_buf', name: 'Methanol (MeOH) + Nước đệm (Chuẩn HPLC Pha đảo)', forMode: 'rp' },
+          { id: 'hex_ipoh', name: 'n-Hexane + % nhỏ Ethanol/Isopropanol (Chuẩn HPLC Pha thường)', forMode: 'np' }
+        ],
+        detectors: [
+          { id: 'uv', name: 'UV-Vis 210–254 nm (Phổ biến nhất cho hợp chất có vòng thơm/nối đôi)' },
+          { id: 'fld', name: 'Huỳnh quang FLD (Siêu nhạy cho Aflatoxin, Mycotoxin, Carbamate)' },
+          { id: 'rid', name: 'Chỉ số khúc xạ RID (Đo Đường Glucose/Sucrose không hấp thụ UV)' },
+          { id: 'lcms', name: 'Khối phổ LC-MS (Vạn năng cho hầu hết hợp chất hữu cơ)' }
+        ],
+        missions: [
+          {
+            id: 'lc_m1', shortLabel: 'HPLC Bài 1: Chất bảo quản Paraben',
+            title: 'Bài 1 (Pha đảo): Tách Methyl paraben, Benzoic acid và Propyl paraben (Slide 26)',
+            guideHtml: `<strong>Mục tiêu:</strong> Tái hiện sắc ký đồ chuẩn Slide 26 (<code>sackylong.pdf</code>) đạt <code>R ≥ 1.5</code>.<br/><strong>Cách vận hành:</strong> 1️⃣ Tick <strong>Methyl paraben, Benzoic acid, Propyl paraben</strong> | 2️⃣ Dung môi: <strong>Nước / ACN</strong> | 3️⃣ Cột: <strong>C18 Pha đảo (150 mm)</strong> | 4️⃣ Pha động: <strong>ACN + Đệm (~40% ACN)</strong>, 1.0 mL/phút | 5️⃣ Đầu dò: <strong>UV-Vis 210 nm</strong>.`,
+            solution: { analytes: ['m_paraben', 'benzoic', 'p_paraben'], solvent: 'meoh_h2o', column: 'c18', length: 150, mp: 'acn_buf', tempMode: 'iso', s1: 40, s2: 10, load: 'normal', detector: 'uv' },
+            bugDemo: { analytes: ['m_paraben', 'benzoic', 'p_paraben'], solvent: 'meoh_h2o', column: 'c18', length: 100, mp: 'acn_buf', tempMode: 'iso', s1: 82, s2: 22, load: 'overload', detector: 'rid' },
+            slideKnowledge: 'Theo <strong>Slide 26 & 33–36 (sackylong.pdf)</strong>: Trên cột C18 kỵ nước, chất phân cực hơn (Methyl paraben) ra trước; Propyl paraben kỵ nước hơn ra sau. Tăng % ACN quá cao sẽ kéo tuột các chất ra chập peak!',
+            extraKnowledge: 'Thực tế HPLC: Pha động luôn phải lọc qua màng 0.45 µm và đuổi khí siêu âm (Degassing) để tránh bọt khí làm tụt áp bơm.'
+          },
+          {
+            id: 'lc_m2', shortLabel: 'HPLC Bài 2: Đường mật ong (Amino + RID)',
+            title: 'Bài 2: Kiểm nghiệm Đường Fructose & Sucrose trong mật ong (Slide 29 & 16)',
+            guideHtml: `<strong>Mục tiêu:</strong> Tách 2 loại đường không hấp thụ tia UV.<br/><strong>Cách vận hành:</strong> 1️⃣ Tick <strong>Fructose, Sucrose</strong> | 2️⃣ <strong>Nước / ACN</strong> | 3️⃣ <strong>Cột Amino -NH₂ (250 mm)</strong> | 4️⃣ <strong>ACN + Nước (~65% ACN)</strong> | 5️⃣ <strong>Đầu dò RID</strong>.`,
+            solution: { analytes: ['fructose', 'sucrose'], solvent: 'meoh_h2o', column: 'amino', length: 250, mp: 'acn_buf', tempMode: 'iso', s1: 65, s2: 10, load: 'normal', detector: 'rid' },
+            bugDemo: { analytes: ['fructose', 'sucrose'], solvent: 'meoh_h2o', column: 'c18', length: 100, mp: 'acn_buf', tempMode: 'iso', s1: 50, s2: 15, load: 'normal', detector: 'uv' },
+            slideKnowledge: 'Theo <strong>Slide 16 & 29 (sackylong.pdf)</strong>: Đường không hấp thụ UV nên phải dùng đầu dò khúc xạ <strong>RID</strong> trên <strong>Cột Amino</strong>.',
+            extraKnowledge: 'Lưu ý: Đầu dò RID không chạy được chế độ Gradient dung môi — bắt buộc chạy Đẳng dòng (Isocratic).'
+          }
+        ]
+      },
+
+      ic: {
+        label: 'Máy Sắc Ký Ion (IC)',
+        yAxisLabel: 'Độ dẫn điện (µS/cm)',
+        analytes: [
+          { id: 'li', name: 'Ion Li⁺ (1+, áo nước to nhất)', tag: 'Cation kiềm, ra rất sớm', charge: +1, affinity: 0.9, cond: 0.75, uv: 0.0 },
+          { id: 'na', name: 'Ion Na⁺ (1+)', tag: 'Cation phổ biến', charge: +1, affinity: 1.55, cond: 0.85, uv: 0.0 },
+          { id: 'nh4', name: 'Ion NH₄⁺ (Amoni 1+)', tag: 'Chỉ tiêu ô nhiễm nước', charge: +1, affinity: 2.15, cond: 0.88, uv: 0.0 },
+          { id: 'k', name: 'Ion K⁺ (1+, áo nước nhỏ)', tag: 'Cation kiềm', charge: +1, affinity: 2.85, cond: 0.90, uv: 0.0 },
+          { id: 'ca', name: 'Ion Ca²⁺ (2+, độ cứng)', tag: 'Điện tích 2+, giữ chặt', charge: +2, affinity: 5.4, cond: 0.95, uv: 0.0, precipOH: true },
+          { id: 'al', name: 'Ion Al³⁺ (3+, phèn nhôm)', tag: 'Điện tích 3+, bám cực chặt', charge: +3, affinity: 9.2, cond: 0.90, uv: 0.0, precipOH: true },
+          { id: 'f', name: 'Ion Fluoride F⁻ (1-)', tag: 'Anion men răng, ra sớm', charge: -1, affinity: 1.0, cond: 0.82, uv: 0.0 },
+          { id: 'cl', name: 'Ion Chloride Cl⁻ (1-)', tag: 'Anion độ mặn', charge: -1, affinity: 1.9, cond: 0.92, uv: 0.0 },
+          { id: 'no2', name: 'Ion Nitrite NO₂⁻ (1-)', tag: 'Anion độc nước ngầm', charge: -1, affinity: 2.6, cond: 0.88, uv: 0.85 },
+          { id: 'no3', name: 'Ion Nitrate NO₃⁻ (1-)', tag: 'Anion phân bón/nước thải', charge: -1, affinity: 3.6, cond: 0.90, uv: 0.95 },
+          { id: 'so4', name: 'Ion Sulfate SO₄²⁻ (2-)', tag: 'Anion 2-, bám lâu trên cột', charge: -2, affinity: 5.8, cond: 0.98, uv: 0.0 },
+          { id: 'benz_ic', name: '⚠️ Dầu Benzene C₆H₆ (Bẫy!)', tag: 'Kỵ nước, không phân ly ion', charge: 0, nonIonic: 'hydrophobic', affinity: 0, cond: 0, uv: 0.9 },
+          { id: 'gluc_ic', name: '⚠️ Đường Glucose (Bẫy!)', tag: 'Tan nhưng không mang điện', charge: 0, nonIonic: 'polar_neutral', affinity: 0, cond: 0, uv: 0.0 }
+        ],
+        solvents: [
+          { id: 'di_water', name: 'Nước siêu tinh khiết khử ion (Deionized H₂O 18.2 MΩ·cm - Chuẩn IC)' },
+          { id: 'tap_water', name: '⚠️ Nước máy sinh hoạt chưa khử khoáng (Bẫy: Lẫn sẵn Na⁺, Ca²⁺, Cl⁻!)' },
+          { id: 'hexane_ic', name: '⚠️ Dung môi n-Hexane (Bẫy: Không hòa tan muối & làm hỏng nhựa IC!)' }
+        ],
+        columns: [
+          { id: 'scx', name: 'Cột Cationit Acid Mạnh (R–SO₃⁻H⁺ | Giữ Cation +, dùng mọi pH)', targetSign: +1, weak: false },
+          { id: 'wcx', name: 'Cột Cationit Acid Yếu (R–COO⁻ | Chỉ dùng ở pH ≥ 7, nhạy axit!)', targetSign: +1, weak: true },
+          { id: 'sax', name: 'Cột Anionit Base Mạnh (R–NR₃⁺OH⁻ | Giữ Anion -, dùng mọi pH)', targetSign: -1, weak: false }
+        ],
+        lengths: [
+          { val: 150, name: '150 mm (Cột ngắn - Tách nhanh)' },
+          { val: 250, name: '250 mm (Cột chuẩn IC - Giống Slide 14 & 18)' }
+        ],
+        mobilePhases: [
+          { id: 'hno3', name: 'Dung dịch Acid Nitric HNO₃ loãng (H⁺ rửa giải Cation 1+)', eluentSign: +1, hasLigand: false, pH: 2.2 },
+          { id: 'tart_dipic', name: 'Tartaric + Dipicolinic acid (H⁺ kèm Ligand kéo Ca²⁺/Al³⁺ ra đẹp!)', eluentSign: +1, hasLigand: true, pH: 2.8 },
+          { id: 'carb', name: 'Đệm Na₂CO₃ / NaHCO₃ (Chuẩn rửa giải các Anion F⁻, Cl⁻, NO₃⁻, SO₄²⁻)', eluentSign: -1, hasLigand: false, pH: 10.2 },
+          { id: 'koh', name: 'Dung dịch KOH (OH⁻ rửa giải Anion — Kỵ Ca²⁺/Al³⁺ gây kết tủa!)', eluentSign: -1, hasLigand: false, pH: 11.8 }
+        ],
+        detectors: [
+          { id: 'cond', name: 'Đầu dò Độ dẫn điện (Conductivity Detector - Chuẩn vạn năng IC)' },
+          { id: 'uv_ic', name: '⚠️ Đầu dò UV 210 nm (Chỉ thấy NO₂⁻, NO₃⁻; mù với Na⁺, Cl⁻, SO₄²⁻!)' }
+        ],
+        missions: [
+          {
+            id: 'ic_m1', shortLabel: 'IC Bài 1: Cation nước khoáng',
+            title: 'Bài 1 (Cation): Phân tích nước khoáng (Tách Li⁺, Na⁺, K⁺, Ca²⁺ — Slide 14)',
+            guideHtml: `<strong>Mục tiêu:</strong> Tách 4 cation <strong>Li⁺, Na⁺, K⁺, Ca²⁺</strong> đạt <code>R ≥ 1.5</code>.<br/><strong>Cách vận hành:</strong> 1️⃣ Tick <strong>Li⁺, Na⁺, K⁺, Ca²⁺</strong> | 2️⃣ <strong>Nước siêu tinh khiết</strong> | 3️⃣ <strong>Cột Cationit Acid Mạnh (250 mm)</strong> | 4️⃣ Pha động: <strong>Tartaric + Dipicolinic acid (5 mM)</strong>, 1.0 mL/phút | 5️⃣ <strong>Đầu dò Độ dẫn điện</strong>.`,
+            solution: { analytes: ['li', 'na', 'k', 'ca'], solvent: 'di_water', column: 'scx', length: 250, mp: 'tart_dipic', tempMode: 'iso', s1: 5, s2: 10, load: 'normal', detector: 'cond' },
+            bugDemo: { analytes: ['li', 'na', 'ca', 'gluc_ic'], solvent: 'di_water', column: 'sax', length: 150, mp: 'koh', tempMode: 'iso', s1: 8, s2: 12, load: 'normal', detector: 'uv_ic' },
+            slideKnowledge: 'Theo <strong>Slide 10–14 (traodoiion.pdf)</strong>: Ái lực tăng theo điện tích (Ca²⁺ > M⁺) và giảm theo bán kính hydrat hóa (Li⁺ áo nước to nhất ra đầu tiên).',
+            extraKnowledge: 'Ngoài Slide: Máy IC đặt <strong>Bộ triệt nền điện hóa (Suppressor)</strong> trước đầu dò để trung hòa nền axit pha động thành H₂O tinh khiết.'
+          },
+          {
+            id: 'ic_m2', shortLabel: 'IC Bài 2: Anion nước ngầm',
+            title: 'Bài 2 (Anion): Quan trắc nước ngầm nhiễm Nitrat & Mưa axit (F⁻, Cl⁻, NO₂⁻, NO₃⁻, SO₄²⁻)',
+            guideHtml: `<strong>Mục tiêu:</strong> Đo đồng thời 5 anion giống sắc ký đồ Slide 18.<br/><strong>Cách vận hành:</strong> 1️⃣ Tick <strong>F⁻, Cl⁻, NO₂⁻, NO₃⁻, SO₄²⁻</strong> | 2️⃣ <strong>Nước siêu tinh khiết</strong> | 3️⃣ <strong>Cột Anionit Base Mạnh (250 mm)</strong> | 4️⃣ <strong>Đệm Na₂CO₃/NaHCO₃ (4 mM)</strong> | 5️⃣ <strong>Đầu dò Độ dẫn điện</strong>.`,
+            solution: { analytes: ['f', 'cl', 'no2', 'no3', 'so4'], solvent: 'di_water', column: 'sax', length: 250, mp: 'carb', tempMode: 'iso', s1: 4, s2: 10, load: 'normal', detector: 'cond' },
+            bugDemo: { analytes: ['cl', 'no3', 'na', 'benz_ic'], solvent: 'hexane_ic', column: 'scx', length: 150, mp: 'hno3', tempMode: 'iso', s1: 12, s2: 20, load: 'overload', detector: 'cond' },
+            slideKnowledge: 'Theo <strong>Slide 16–21 (traodoiion.pdf)</strong>: Trên Anionit base mạnh, F⁻ bị giữ yếu nhất ra đầu tiên, SO₄²⁻ (2-) ra cuối cùng.',
+            extraKnowledge: 'Tiêu chuẩn quốc tế (EPA Method 300.0 / TCVN 6494): Mẫu thực tế luôn phải lọc qua màng 0.22 µm trước khi bơm.'
+          }
+        ]
+      }
+    };
+
+    window.SAMPLE_EXERCISES = {
+      exam_q4: `Câu 4 (2.0 điểm): Một chất A có thời gian lưu 450 giây với chiều rộng đáy peak là 15 giây, peak kế cận của chất A là chất B có thời gian lưu 490 giây với chiều rộng đáy 17 giây. Chiều dài cột 60 m.\na. Tính độ phân giải của cột đối với 2 chất A và B. Hai chất này có tách nhau hoàn toàn không?\nb. Tính số đĩa lý thuyết và chiều cao đĩa lý thuyết của cột tách đối với chất A?`,
+      exam_q5: `Câu 5 (2.5 điểm): Cho sắc ký đồ của 9 hợp chất trong sắc ký khí (GC). Cho biết: 9 hợp chất này có độ phân cực cao, phân tử lượng nhỏ hơn 250 g/mol, và bền nhiệt. Cột dùng trong trường hợp này là cột mao quản. Hiện các peak từ chất 1 đến chất 5 ở đầu sắc ký đồ đang bị chập chân vào nhau.\na. Hãy cho biết độ phân cực của pha tĩnh? Giải thích?\nb. Hãy sắp xếp nhiệt độ sôi các chất từ thấp đến cao?\nc. Hãy đề xuất giải pháp vận hành để tách hoàn toàn các chất từ 1 đến 5 ra khỏi nhau!`,
+      ext_hplc_afl: `Bài tập ngoài chương trình (HPLC An toàn thực phẩm): Phát hiện độc tố nấm mốc gây ung thư gan Aflatoxin B1 cùng chất bảo quản Methyl paraben và Propyl paraben trong mẫu ngũ cốc bằng sắc ký lỏng hiệu năng cao (HPLC). Hãy chọn chế độ cột, pha động và đầu dò phù hợp để thấy rõ cả 3 chất và đạt R ≥ 1.5.`,
+      ext_ic_water: `Bài tập mở rộng IC (Quan trắc nước thải xi mạ): Xác định đồng thời các anion Fluoride (F⁻), Chloride (Cl⁻), Bromide (Br⁻), Nitrate (NO₃⁻), Phosphate (PO₄³⁻) và Sulfate (SO₄²⁻) trong nước thải bằng sắc ký trao đổi ion (IC).`
+    };
+  </script>
+  <script>
+    window.ChromatoSimulator = {
+      run(tab, state) {
+        if (tab === 'gc') return this.simulateGC(state);
+        if (tab === 'hplc') return this.simulateHPLC(state);
+        return this.simulateIC(state);
+      },
+
+      computePairwiseResolution(peaks) {
+        const visiblePeaks = peaks.filter(p => p.amp > 0.03 && p.tR <= 15.0);
+        let worstR = Infinity;
+        const badPairs = [];
+        for (let i = 0; i < visiblePeaks.length; i++) {
+          if (i === 0) visiblePeaks[i].R_prev = null;
+          else {
+            const prev = visiblePeaks[i - 1], curr = visiblePeaks[i];
+            const R = (2 * (curr.tR - prev.tR)) / (prev.wb + curr.wb);
+            curr.R_prev = R;
+            if (R < worstR) worstR = R;
+            if (R < 1.5) badPairs.push({ p1: prev.analyte.name, p2: curr.analyte.name, R });
+          }
+        }
+        return { visiblePeaks, worstR, badPairs };
+      },
+
+      simulateGC(state) {
+        const db = window.LAB_DB.gc;
+        const diagnostics = [];
+        const chosen = db.analytes.filter(a => state.selectedAnalytes.has(a.id));
+        const solvent = db.solvents.find(s => s.id === state.solvent) || db.solvents[0];
+        const col = db.columns.find(c => c.id === state.column) || db.columns[0];
+        const L = Number(state.length);
+        const mp = db.mobilePhases.find(m => m.id === state.mp) || db.mobilePhases[0];
+        const tempMode = state.tempMode, T0 = Number(state.s1), u = Number(state.s2);
+        const isOverload = state.load === 'overload', detId = state.detector;
+        const tM = (L * 100) / (u * 60);
+        const h_mm = mp.A + (mp.B / u) + mp.C * u;
+        const n_visual = Math.max(180, ((L * 1000) / h_mm) / 8.5);
+
+        if (chosen.length === 0) {
+          diagnostics.push({ level: 'warn', title: 'Chưa chọn chất phân tích nào!', body: 'Hãy tick ít nhất 2 chất ở Bước 1.' });
+          return { tM, peaks: [], visiblePeaks: [], diagnostics, baselineBleed: false };
+        }
+
+        let baselineBleed = false, flameOut = false;
+        if (solvent.id === 'water') {
+          if (detId === 'fid') {
+            flameOut = true;
+            diagnostics.push({ level: 'err', title: 'Lỗi nghiêm trọng: Dùng Nước (H₂O) làm dung môi tiêm vào GC-FID!', body: 'Nước dãn nở hơi >1000 lần gây trào buồng tiêm, hỏng pha tĩnh siloxan và làm tắt ngọn lửa FID! Hãy đổi sang Acetone, n-Hexane hoặc Không dùng.' });
+          } else {
+            diagnostics.push({ level: 'err', title: 'Không nên dùng Nước (H₂O) làm dung môi trong GC!', body: 'Hơi nước phá hủy liên kết Si–O của cột mao quản GC.' });
+          }
+        }
+
+        const maxOvenReached = tempMode === 'grad' ? Math.min(310, T0 + 140) : T0;
+        if (maxOvenReached > col.tmax) {
+          baselineBleed = true;
+          diagnostics.push({ level: 'err', title: `Cháy cột / Chảy máu pha tĩnh (${maxOvenReached}°C > ${col.tmax}°C)!`, body: `Cột ${col.name} chỉ chịu tối đa ${col.tmax}°C (Slide 58).` });
+        }
+
+        const validAnalytes = [];
+        chosen.forEach(a => {
+          if (a.type === 'non_volatile_salt') diagnostics.push({ level: 'err', title: `Sai phương pháp: ${a.name} không bay hơi trong GC!`, body: 'Muối vô cơ có nhiệt độ sôi >1400°C. Hãy chuyển sang tab 3. Máy Sắc Ký Ion (IC)!' });
+          else if (a.type === 'thermal_labile') diagnostics.push({ level: 'err', title: `Sai phương pháp: ${a.name} bị cháy khét trong buồng tiêm 250°C!`, body: 'Hãy chuyển sang tab 2. Máy Sắc Ký Lỏng (HPLC) chạy ở nhiệt độ phòng!' });
+          else validAnalytes.push(a);
+        });
+
+        if (u < 12) diagnostics.push({ level: 'warn', title: `Tốc độ khí mang quá chậm (u = ${u} cm/s) → Khuếch tán dọc (B/u) làm bè Peak!`, body: 'Theo phương trình Van Deemter (h = A + B/u + Cu), hãy tăng u lên 24–32 cm/s.' });
+        else if (mp.id === 'n2' && u > 24) diagnostics.push({ level: 'warn', title: `Khí N₂ chạy quá nhanh (u = ${u} cm/s) → Tăng trở lực truyền khối (Cu)!`, body: 'Hãy hạ u xuống 14–18 cm/s hoặc đổi sang Helium (He).' });
+
+        const peaks = [], lateEluters = [], invisibleDetector = [], polarityMismatch = [];
+        validAnalytes.forEach((a, idx) => {
+          let resp = detId === 'fid' ? (flameOut ? 0.04 : (a.fid ?? 0.9)) : (detId === 'ecd' ? (a.ecd ?? 0.02) : (detId === 'tcd' ? (a.tcd ?? 0.75) : 1.0));
+          if (resp <= 0.03) invisibleDetector.push(a);
+
+          let k, tR, sigma, wb, n_calc;
+          const polDiff = Math.abs((a.polarity ?? 0.4) - col.polarity);
+          const polMatch = Math.exp(-2.4 * polDiff * polDiff);
+
+          if (a.exactSpec) {
+            if (polDiff > 0.62) polarityMismatch.push({ analyte: a, reason: 'pol_mismatch' });
+            const tempFactor = Math.exp((a.exactSpec.refTemp - T0) / 48);
+            const polScale = polDiff > 0.62 ? 0.35 : 1.0;
+            const baseK = Math.max(0.15, (a.exactSpec.baseTrMin / ((a.exactSpec.refLen * 100) / (a.exactSpec.refU * 60))) - 1);
+            k = Math.max(0.04, baseK * tempFactor * polScale);
+            tR = tM * (1 + k);
+            const lenRatio = Math.sqrt(a.exactSpec.refLen / L);
+            const uPenalty = (u < 12 || (mp.id === 'n2' && u > 24)) ? 1.45 : 1.0;
+            const extraBroad = (polDiff > 0.62 ? 1.4 : 1.0) * (isOverload ? 1.55 : 1.0) * uPenalty;
+            wb = a.exactSpec.baseWbMin * (tR / a.exactSpec.baseTrMin) * lenRatio * extraBroad;
+            sigma = wb / 4;
+            n_calc = Math.round(16 * Math.pow(tR / wb, 2));
+          } else {
+            if (a.type === 'gas_inorg') {
+              if (col.isGasCol) k = (a.id === 'co2' ? 1.15 : 2.35) * Math.exp((60 - T0) / 55);
+              else { k = (a.id === 'co2' ? 0.06 : 0.14) * Math.exp((60 - T0) / 80); polarityMismatch.push({ analyte: a, reason: 'gas_on_liquid_col' }); }
+            } else {
+              if (polDiff > 0.62) polarityMismatch.push({ analyte: a, reason: 'pol_mismatch' });
+              const bp = a.bp ?? 110;
+              const effTemp = tempMode === 'grad' ? (T0 * 0.55 + Math.max(T0, Math.min(290, bp * 0.82)) * 0.45) : T0;
+              k = 1.65 * polMatch * Math.exp((bp - effTemp) / 36);
+              if (tempMode === 'grad' && k > 2.5) k = 2.5 + Math.log(1 + (k - 2.5)) * 1.65;
+            }
+            k = Math.max(0.03, k);
+            tR = tM * (1 + k);
+            const extraBroad = (polarityMismatch.some(m => m.analyte.id === a.id) ? 1.45 : 1.0) * (isOverload ? 1.55 : 1.0);
+            const n_eff = (tempMode === 'grad' && (a.bp ?? 100) > 150) ? n_visual * 1.9 : n_visual;
+            sigma = (tR / Math.sqrt(n_eff)) * extraBroad;
+            wb = 4 * sigma;
+            n_calc = Math.round(16 * Math.pow(tR / wb, 2));
+          }
+          if (tR > 15.0) lateEluters.push({ a, tR });
+          peaks.push({ analyte: a, colorIdx: idx % 6, tR, k, sigma, wb, n: n_calc, h_mm: (L * 1000) / Math.max(1, n_calc), amp: resp, asymmetry: isOverload ? 1.85 : ((a.polarity ?? 0.4) > 0.7 && col.polarity < 0.2 ? 1.55 : 1.0) });
+        });
+
+        peaks.sort((p1, p2) => p1.tR - p2.tR);
+        if (invisibleDetector.length > 0 && !flameOut) diagnostics.push({ level: 'err', title: `Đầu dò ${detId.toUpperCase()} không phát hiện được ${invisibleDetector.map(x => x.name).join(', ')}!`, body: detId === 'fid' ? 'FID bị mù với khí vô cơ CO₂, NOx (Slide 67). Hãy đổi sang TCD hoặc MS.' : 'ECD chỉ nhạy với hợp chất chứa Halogen/Clo (Slide 68). Hãy đổi sang FID hoặc MS.' });
+        if (polarityMismatch.some(m => m.reason === 'pol_mismatch')) diagnostics.push({ level: 'warn', title: 'Lệch độ phân cực giữa Mẫu và Cột!', body: 'Hãy chọn cột có độ phân cực tương đồng với mẫu (Slide 52 & 59).' });
+        if (polarityMismatch.some(m => m.reason === 'gas_on_liquid_col')) diagnostics.push({ level: 'warn', title: 'Cột dịch thể thường không giữ được khí CO₂ / NO₂!', body: 'Hãy đổi sang Cột PLOT rây phân tử.' });
+        if (lateEluters.length > 0) diagnostics.push({ level: 'err', title: `Chất sôi cao bị kẹt lâu (>15p): ${lateEluters.map(x => x.a.name).join(', ')}!`, body: 'Hãy bật Gradient nhiệt độ hoặc tăng nhiệt độ lò!' });
+        if (isOverload) diagnostics.push({ level: 'warn', title: 'Peak bị Kéo đuôi (Tailing) do quá tải cột!', body: 'Hãy chọn lượng mẫu Vừa chuẩn.' });
+
+        const { visiblePeaks, worstR, badPairs } = this.computePairwiseResolution(peaks);
+        if (badPairs.length > 0) diagnostics.push({ level: 'warn', title: 'Chưa tách hoàn toàn đường nền (R < 1.5)!', body: `Cặp chập: ${badPairs.map(b => `<strong>${b.p1} & ${b.p2}</strong> (R = ${b.R.toFixed(2)})`).join('; ')}. Hãy hạ nhiệt đầu + chạy Gradient, chọn đúng cột hoặc tăng chiều dài cột lên 60 m.` });
+        else if (visiblePeaks.length >= 2 && diagnostics.every(d => d.level !== 'err')) diagnostics.unshift({ level: 'ok', title: `Tuyệt vời! Hỗn hợp GC tách hoàn toàn 100% (Rmin = ${worstR.toFixed(2)} ≥ 1.5)!`, body: `Cả ${visiblePeaks.length} peak đều nhọn, đối xứng và đạt chuẩn.` });
+
+        return { tM, peaks, visiblePeaks, diagnostics, baselineBleed, solventSpike: (solvent.id === 'acetone' || solvent.id === 'hexane') ? solvent.id : null };
+      },
+
+      simulateHPLC(state) {
+        const db = window.LAB_DB.hplc;
+        const diagnostics = [];
+        const chosen = db.analytes.filter(a => state.selectedAnalytes.has(a.id));
+        const solvent = db.solvents.find(s => s.id === state.solvent) || db.solvents[0];
+        const col = db.columns.find(c => c.id === state.column) || db.columns[0];
+        const L_mm = Number(state.length), mp = db.mobilePhases.find(m => m.id === state.mp) || db.mobilePhases[0];
+        const strength = Number(state.s1), flow = Number(state.s2) / 10, isOverload = state.load === 'overload', detId = state.detector;
+        const tM = (L_mm / 150) * (1.15 / flow);
+
+        if (chosen.length === 0) {
+          diagnostics.push({ level: 'warn', title: 'Chưa chọn hợp chất nào cho HPLC!', body: 'Hãy tick ít nhất 2 hợp chất ở Bước 1.' });
+          return { tM, peaks: [], visiblePeaks: [], diagnostics, baselineBleed: false };
+        }
+        if (solvent.id === 'incompatible_oil') {
+          diagnostics.push({ level: 'err', title: 'Tắc cột cao áp! Bơm dầu đặc không lọc vào cột HPLC!', body: 'Cặn dầu làm tắc đầu lọc cột hạt mịn 3–5 µm.' });
+          return { tM, peaks: [], visiblePeaks: [], diagnostics, baselineBleed: false };
+        }
+        if (col.mode === 'np' && mp.forMode === 'rp') diagnostics.push({ level: 'err', title: 'Ngược hệ dung môi: Dùng pha động chứa Nước cho cột Pha Thường Silica!', body: 'Cột Silica cần dung môi không phân cực n-Hexane (Slide 27 & 30).' });
+        else if (col.mode === 'rp' && mp.forMode === 'np') diagnostics.push({ level: 'err', title: 'Ngược hệ dung môi: Dùng n-Hexane cho cột Pha Đảo C18!', body: 'Cột C18 cần pha động phân cực Nước/Đệm + ACN hoặc MeOH (Slide 27 & 35).' });
+
+        const valid = [];
+        chosen.forEach(a => {
+          if (a.isGasTrap) diagnostics.push({ level: 'err', title: `Sai phương pháp: ${a.name} là chất khí — gây bọt khí tụt áp bơm HPLC!`, body: 'Khí Ar phải đo trên GC-TCD.' });
+          else valid.push(a);
+        });
+
+        const peaks = [], invisible = [], latePeaks = [];
+        valid.forEach((a, idx) => {
+          const resp = detId === 'uv' ? (a.uv ?? 0.85) : (detId === 'fld' ? (a.fld ?? 0.1) : (detId === 'rid' ? (a.rid ?? 0.5) : 1.0));
+          if (resp <= 0.03) invisible.push(a);
+
+          let k;
+          if ((col.mode === 'np' && mp.forMode === 'rp') || (col.mode === 'rp' && mp.forMode === 'np')) k = 0.08 + idx * 0.03;
+          else if (col.mode === 'rp') k = a.isSugar ? 0.09 : 4.2 * Math.max(0.08, 1.05 - (a.polarity ?? 0.5)) * Math.pow((100 - strength) / 55, 1.9);
+          else if (col.mode === 'np') k = 4.5 * Math.max(0.08, a.polarity ?? 0.5) * Math.pow((100 - strength) / 55, 1.8);
+          else k = (a.id === 'fructose' ? 1.65 : (a.id === 'sucrose' ? 2.85 : (a.polarity ?? 0.5) * 2.2)) * Math.pow(strength / 65, 1.4);
+
+          k = Math.max(0.04, k);
+          const tR = tM * (1 + k);
+          const n_col = (L_mm / 0.032) / (0.65 + 0.35 * flow);
+          const sigma = (tR / Math.sqrt(n_col / 2.2)) * (isOverload ? 1.65 : 1.0);
+          const wb = 4 * sigma, n_calc = Math.round(16 * Math.pow(tR / wb, 2));
+          if (tR > 15.0) latePeaks.push({ a, tR });
+          peaks.push({ analyte: a, colorIdx: idx % 6, tR, k, sigma, wb, n: n_calc, h_mm: L_mm / Math.max(1, n_calc), amp: resp, asymmetry: isOverload ? 1.8 : 1.05 });
+        });
+
+        peaks.sort((p1, p2) => p1.tR - p2.tR);
+        if (valid.some(a => a.isSugar) && col.id === 'c18') diagnostics.push({ level: 'warn', title: 'Đường không bám vào cột C18!', body: 'Hãy đổi sang Cột Amino -NH₂ (Slide 29).' });
+        if (invisible.length > 0) diagnostics.push({ level: 'err', title: `Đầu dò ${detId.toUpperCase()} không thấy ${invisible.map(x => x.name).join(', ')}!`, body: 'Đường không hấp thụ UV — hãy đổi sang đầu dò RID hoặc LC-MS.' });
+        if (latePeaks.length > 0) diagnostics.push({ level: 'warn', title: `Chất ra quá muộn (>15p): ${latePeaks.map(x => x.a.name).join(', ')}!`, body: 'Trong Pha đảo (Câu 6a đề thi): muốn rửa giải nhanh hơn phải GIẢM độ phân cực dung môi — tức tăng % ACN/MeOH!' });
+
+        const { visiblePeaks, worstR, badPairs } = this.computePairwiseResolution(peaks);
+        if (badPairs.length > 0) diagnostics.push({ level: 'warn', title: 'Chưa tách hoàn toàn (R < 1.5) trên HPLC!', body: `Cặp chập: ${badPairs.map(b => `<strong>${b.p1} & ${b.p2}</strong> (R = ${b.R.toFixed(2)})`).join('; ')}. Hãy giảm % ACN/MeOH hoặc tăng chiều dài cột lên 250 mm.` });
+        else if (visiblePeaks.length >= 2 && diagnostics.every(d => d.level !== 'err')) diagnostics.unshift({ level: 'ok', title: `Xuất sắc! Sắc ký đồ HPLC tách hoàn toàn (Rmin = ${worstR.toFixed(2)} ≥ 1.5)!`, body: `Thứ tự rửa giải chuẩn xác trên ${col.name}.` });
+
+        return { tM, peaks, visiblePeaks, diagnostics, baselineBleed: false };
+      },
+
+      simulateIC(state) {
+        const db = window.LAB_DB.ic;
+        const diagnostics = [];
+        const chosen = db.analytes.filter(a => state.selectedAnalytes.has(a.id));
+        const solvent = db.solvents.find(s => s.id === state.solvent) || db.solvents[0];
+        const col = db.columns.find(c => c.id === state.column) || db.columns[0];
+        const L_mm = Number(state.length), mp = db.mobilePhases.find(m => m.id === state.mp) || db.mobilePhases[0];
+        const conc = Number(state.s1), flow = Number(state.s2) / 10, isOverload = state.load === 'overload', detId = state.detector;
+        const tM = (L_mm / 250) * (1.35 / flow);
+
+        if (chosen.length === 0) {
+          diagnostics.push({ level: 'warn', title: 'Chưa chọn ion nào!', body: 'Hãy tick ít nhất 2 ion ở Bước 1.' });
+          return { tM, peaks: [], visiblePeaks: [], diagnostics, baselineBleed: false };
+        }
+        if (solvent.id === 'hexane_ic') {
+          diagnostics.push({ level: 'err', title: 'Lỗi nghiêm trọng: Dùng n-Hexane kỵ nước cho máy IC!', body: 'Muối ion không tan trong n-Hexane. Hãy đổi sang Nước siêu tinh khiết.' });
+          return { tM, peaks: [], visiblePeaks: [], diagnostics, baselineBleed: false };
+        }
+        if (solvent.id === 'tap_water') diagnostics.push({ level: 'warn', title: 'Nhiễu nền: Dùng Nước máy chưa khử ion!', body: 'Nước máy chứa sẵn Na⁺, Ca²⁺, Cl⁻ gây peak giả.' });
+
+        const precipIons = chosen.filter(a => a.precipOH);
+        if (precipIons.length > 0 && mp.eluentSign === -1) diagnostics.push({ level: 'err', title: `Tắc cột IC! ${precipIons.map(x => x.name).join(', ')} kết tủa trong môi trường kiềm!`, body: 'Tạo kết tủa CaCO₃ / Ca(OH)₂ / Al(OH)₃ gây nghẹt cứng cột!' });
+
+        let wrongEluentForCol = false;
+        if (col.targetSign === +1 && mp.eluentSign === -1) { wrongEluentForCol = true; diagnostics.push({ level: 'err', title: 'Sai pha động cho cột Cationit!', body: 'Cần H⁺ (HNO₃ hoặc Tartaric/Dipicolinic acid) để rửa giải cation.' }); }
+        else if (col.targetSign === -1 && mp.eluentSign === +1) { wrongEluentForCol = true; diagnostics.push({ level: 'err', title: 'Sai pha động cho cột Anionit!', body: 'Cần đệm Na₂CO₃/NaHCO₃ hoặc KOH để rửa giải anion.' }); }
+
+        let wcxProtonated = false;
+        if (col.id === 'wcx' && mp.pH < 6.5) { wcxProtonated = true; diagnostics.push({ level: 'err', title: 'Cationit Acid Yếu (R–COO⁻) mất tác dụng ở pH < 7!', body: 'Nhóm –COO⁻ ngậm chặt H⁺ thành –COOH. Hãy đổi sang Cationit Acid Mạnh (R–SO₃⁻H⁺).' }); }
+
+        const validIons = [], repelledIons = [];
+        chosen.forEach(a => {
+          if (a.charge === 0) diagnostics.push({ level: 'err', title: `Sai phương pháp: ${a.name} không phân ly thành ion!`, body: 'Hãy chuyển sang tab GC hoặc HPLC!' });
+          else validIons.push(a);
+        });
+
+        const peaks = [], lateIons = [], uvInvisible = [];
+        validIons.forEach((a, idx) => {
+          const resp = detId === 'cond' ? (a.cond ?? 0.9) : (a.uv ?? 0.0);
+          if (resp <= 0.02) uvInvisible.push(a);
+          let k;
+          if (Math.sign(a.charge) !== col.targetSign) { repelledIons.push(a); k = 0.02 + idx * 0.01; }
+          else if (wcxProtonated || wrongEluentForCol) k = 0.08 + (a.affinity ?? 1.5) * 0.04;
+          else {
+            const z = Math.abs(a.charge);
+            let effAff = (mp.hasLigand && a.charge >= 2) ? (a.charge === 2 ? 3.85 : 5.4) : (a.affinity ?? 2.0);
+            k = effAff * Math.pow(5.0 / conc, 0.55 * z) * 0.95;
+          }
+          const tR = tM * (1 + k);
+          const n_col = (L_mm / 0.14) / (0.65 + 0.35 * flow);
+          const sigma = (tR / Math.sqrt(n_col / 1.35)) * (isOverload ? 1.65 : 1.0);
+          const wb = 4 * sigma, n_calc = Math.round(16 * Math.pow(tR / wb, 2));
+          if (tR > 15.0) lateIons.push({ a, tR });
+          peaks.push({ analyte: a, colorIdx: idx % 6, tR, k, sigma, wb, n: n_calc, h_mm: L_mm / Math.max(1, n_calc), amp: (precipIons.includes(a) && mp.eluentSign === -1) ? 0.05 : resp, asymmetry: isOverload ? 1.8 : 1.05 });
+        });
+
+        peaks.sort((p1, p2) => p1.tR - p2.tR);
+        if (repelledIons.length > 0) diagnostics.push({ level: 'err', title: `Cùng dấu đẩy nhau: ${repelledIons.map(x => x.name).join(', ')} bị đẩy tuột ra ở tM!`, body: 'Hãy chọn cột trao đổi trái dấu với điện tích của mẫu!' });
+        if (uvInvisible.length > 0) diagnostics.push({ level: 'err', title: `Đầu dò UV 210 nm không thấy ${uvInvisible.map(x => x.name).join(', ')}!`, body: 'Hãy đổi sang Đầu dò Độ dẫn điện (Conductivity)!' });
+        if (lateIons.length > 0 && !wrongEluentForCol) diagnostics.push({ level: 'warn', title: `Ion đa điện tích ra quá muộn (>15p): ${lateIons.map(x => x.a.name).join(', ')}!`, body: 'Hãy tăng nồng độ pha động hoặc dùng Tartaric + Dipicolinic acid!' });
+
+        const { visiblePeaks, worstR, badPairs } = this.computePairwiseResolution(peaks);
+        if (badPairs.length > 0 && repelledIons.length === 0 && !wcxProtonated && !wrongEluentForCol) diagnostics.push({ level: 'warn', title: 'Độ phân giải chưa đạt (R < 1.5)!', body: `Cặp chập: ${badPairs.map(b => `<strong>${b.p1} & ${b.p2}</strong> (R = ${b.R.toFixed(2)})`).join('; ')}. Hãy giảm nồng độ rửa giải và chọn cột 250 mm.` });
+        else if (visiblePeaks.length >= 2 && diagnostics.every(d => d.level === 'ok')) diagnostics.unshift({ level: 'ok', title: `Xuất sắc! Sắc ký đồ Ion tách hoàn toàn (Rmin = ${worstR.toFixed(2)} ≥ 1.5)!`, body: 'Thứ tự các peak tuân thủ đúng quy luật điện tích và bán kính hydrat hóa.' });
+
+        return { tM, peaks, visiblePeaks, diagnostics, baselineBleed: false, solventSpike: solvent.id === 'tap_water' ? 'tap' : null };
+      }
+    };
+  </script>
+  <script>
+    window.GeminiService = {
+      STORAGE_KEY_API: 'sacky_gemini_api_key',
+      STORAGE_KEY_MODEL: 'sacky_gemini_model',
+      STORAGE_KEY_STATS: 'sacky_gemini_daily_stats',
+      FALLBACK_CHAIN: ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3.1-flash-lite'],
+
+      getApiKey() { try { return (localStorage.getItem(this.STORAGE_KEY_API) || '').trim(); } catch (_) { return ''; } },
+      setApiKey(key) { try { const c = String(key || '').trim(); if (c) localStorage.setItem(this.STORAGE_KEY_API, c); else localStorage.removeItem(this.STORAGE_KEY_API); } catch (_) {} },
+      getModel() { try { return (localStorage.getItem(this.STORAGE_KEY_MODEL) || 'gemini-3.5-flash-lite').trim(); } catch (_) { return 'gemini-3.5-flash-lite'; } },
+      setModel(m) { try { localStorage.setItem(this.STORAGE_KEY_MODEL, String(m || 'gemini-3.5-flash-lite').trim()); } catch (_) {} },
+
+      getDailyStats() {
+        const today = new Date().toISOString().slice(0, 10);
+        try {
+          const raw = JSON.parse(localStorage.getItem(this.STORAGE_KEY_STATS) || '{}');
+          if (raw.date === today) return raw;
+        } catch (_) {}
+        return { date: today, requests: 0, tokens: 0 };
+      },
+
+      recordUsage(tokensUsed) {
+        const stats = this.getDailyStats();
+        stats.requests += 1;
+        stats.tokens += Number(tokensUsed || 0);
+        try { localStorage.setItem(this.STORAGE_KEY_STATS, JSON.stringify(stats)); } catch (_) {}
+        return stats;
+      },
+
+      async callGenerateContent({ systemPrompt, contents, preferredModel }) {
+        const apiKey = this.getApiKey();
+        if (!apiKey) throw new Error('NO_API_KEY');
+        const primary = preferredModel || this.getModel();
+        const modelsToTry = [primary, ...this.FALLBACK_CHAIN.filter(m => m !== primary)];
+        let lastError = null;
+
+        for (const model of modelsToTry) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const payload = { contents, generationConfig: { maxOutputTokens: 2048 } };
+          if (systemPrompt) payload.systemInstruction = { parts: [{ text: systemPrompt }] };
+
+          try {
+            const resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok) {
+              const msg = data?.error?.message || `HTTP ${resp.status}`;
+              if (resp.status === 429 || resp.status === 404 || resp.status === 503) { lastError = new Error(`[${model}] ${msg}`); continue; }
+              if (resp.status === 400 && /API_KEY|key not valid/i.test(msg)) throw new Error('INVALID_API_KEY: Mã Gemini API Key không hợp lệ.');
+              throw new Error(msg);
+            }
+            const text = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+            const totalTokens = data?.usageMetadata?.totalTokenCount || 1800;
+            const stats = this.recordUsage(totalTokens);
+            return { text, modelUsed: model, tokensUsed: totalTokens, stats };
+          } catch (err) {
+            if (String(err.message).startsWith('INVALID_API_KEY')) throw err;
+            if (/Failed to fetch|NetworkError|Load failed/i.test(String(err.message))) {
+              throw new Error('Khung Xem Trước nội bộ của Antigravity đang khóa mạng (CSP). Bạn chỉ cần bấm nút Download tải file .html này về mở bằng Chrome trên máy bạn (hoặc mở qua link GitHub Pages) là Gemini chạy online 100%!');
+            }
+            lastError = err;
+          }
+        }
+        throw lastError || new Error('Không thể kết nối tới Gemini API.');
+      },
+
+      async testConnection() {
+        return await this.callGenerateContent({
+          systemPrompt: 'Bạn là trợ giảng Hóa phân tích.',
+          contents: [{ role: 'user', parts: [{ text: 'Trả lời đúng 1 câu ngắn dưới 12 từ bằng tiếng Việt: Kết nối Phòng Lab Sắc Ký thành công!' }] }]
+        });
+      },
+
+      async askLiveTutor({ question, liveStateText, chatHistory, attachedImage }) {
+        const recent = chatHistory.slice(-6);
+        const contents = [];
+        recent.forEach(turn => {
+          const role = turn.role === 'user' ? 'user' : 'model';
+          if (contents.length === 0 && role === 'model') return;
+          if (contents.length > 0 && contents[contents.length - 1].role === role) contents[contents.length - 1].parts[0].text += '\n' + turn.text;
+          else contents.push({ role, parts: [{ text: turn.text }] });
+        });
+
+        const userParts = [];
+        if (attachedImage && attachedImage.base64 && attachedImage.mimeType) {
+          userParts.push({ inlineData: { mimeType: attachedImage.mimeType, data: attachedImage.base64 } });
+        }
+        userParts.push({ text: `[TRẠNG THÁI MÁY HIỆN TẠI]\n${liveStateText}\n\n[CÂU HỎI]\n${question}` });
+
+        if (contents.length > 0 && contents[contents.length - 1].role === 'user') contents[contents.length - 1].parts = userParts;
+        else contents.push({ role: 'user', parts: userParts });
+
+        return await this.callGenerateContent({ systemPrompt: window.SLIDE_KNOWLEDGE_PROMPT, contents });
+      },
+
+      async parseExerciseMultimodal({ rawText, imageObj }) {
+        const schemaInstruction = `Hãy đọc đề bài Sắc ký (chữ/ảnh) kể cả chất ngoài chương trình và trả về DUY NHẤT 1 JSON:
+{"tab":"gc"|"hplc"|"ic","title":"Tên ngắn","newAnalytes":[],"selectedIds":[],"solution":{},"bugDemo":{},"sopText":"...","quantSolution":"...","slideKnowledge":"...","extraKnowledge":"..."}`;
+        const parts = [];
+        if (imageObj && imageObj.base64 && imageObj.mimeType) parts.push({ inlineData: { mimeType: imageObj.mimeType, data: imageObj.base64 } });
+        parts.push({ text: `${schemaInstruction}\n\nĐỀ BÀI:\n${rawText || '(Đọc ảnh đính kèm)'}` });
+        const res = await this.callGenerateContent({ systemPrompt: window.SLIDE_KNOWLEDGE_PROMPT, contents: [{ role: 'user', parts }] });
+        const cleaned = res.text.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+        const b1 = cleaned.indexOf('{'), b2 = cleaned.lastIndexOf('}');
+        return { parsed: JSON.parse(cleaned.slice(b1, b2 + 1)), stats: res.stats, modelUsed: res.modelUsed };
+      },
+
+      escapeHtml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      },
+
+      formatMarkdownToHtml(md) {
+        let text = this.escapeHtml(String(md || '').trim());
+        text = text.replace(/```([\s\S]*?)```/g, (_, code) => `<pre class="sop-box mono" style="overflow-x:auto;margin:6px 0;">${code.trim()}</pre>`);
+        text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+        text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        text = text.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+        const lines = text.split(/\r?\n/);
+        const out = [];
+        let inList = false;
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) { if (inList) { out.push('</ul>'); inList = false; } continue; }
+          if (/^[-*•]\s+/.test(line)) {
+            if (!inList) { out.push('<ul>'); inList = true; }
+            out.push(`<li>${line.replace(/^[-*•]\s+/, '')}</li>`);
+          } else if (/^\d+[\.)]\s+/.test(line)) {
+            if (!inList) { out.push('<ul>'); inList = true; }
+            out.push(`<li><strong>${line.match(/^\d+[\.)]/)[0]}</strong> ${line.replace(/^\d+[\.)]\s+/, '')}</li>`);
+          } else {
+            if (inList) { out.push('</ul>'); inList = false; }
+            out.push(`<p>${line.replace(/^#{1,4}\s+/, '')}</p>`);
+          }
+        }
+        if (inList) out.push('</ul>');
+        return out.join('');
+      }
+    };
+  </script>
+  <script>
+    (function () {
+      const state = {
+        tab: 'gc', selectedAnalytes: new Set(), solvent: 'none', column: 'carbowax', length: 30,
+        mp: 'he', tempMode: 'iso', s1: 70, s2: 26, load: 'normal', detector: 'fid',
+        activeMission: null, lastResult: null, animProgress: 1, animFrame: null, uploadedImage: null, chatHistory: []
+      };
+      const el = id => document.getElementById(id);
+      const escapeHtml = s => window.GeminiService.escapeHtml(s);
+      const normVN = str => String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9\+\-\s]/g, ' ').replace(/\s+/g, ' ').trim();
+
+      function getThemeColors() {
+        const cs = getComputedStyle(document.documentElement);
+        const g = (k, fb) => cs.getPropertyValue(k).trim() || fb;
+        return {
+          fg: g('--text-primary', '#edf2f7'), muted: g('--text-muted', '#8494ad'), border: g('--border-subtle', '#283347'),
+          ok: g('--status-ok', '#34d399'), warn: g('--status-warn', '#fbbf24'), err: g('--status-err', '#f87171'),
+          series: [g('--chart-1', '#60a5fa'), g('--chart-2', '#fbbf24'), g('--chart-3', '#34d399'), g('--chart-4', '#f472b6'), g('--chart-5', '#22d3ee'), g('--chart-6', '#a3e635')]
+        };
+      }
+
+      function refreshApiBadges() {
+        const hasKey = Boolean(window.GeminiService.getApiKey());
+        const model = window.GeminiService.getModel();
+        const stats = window.GeminiService.getDailyStats();
+        el('aiStatusPill').className = hasKey ? 'pill pill-ok' : 'pill pill-warn';
+        el('aiStatusPill').textContent = hasKey ? `🟢 Gemini Ready (${model})` : '🟡 Chưa gắn Key (Offline)';
+        el('quotaCounterPill').textContent = `Hôm nay: ${stats.requests} lượt | ~${stats.tokens.toLocaleString()} tokens`;
+      }
+
+      function initThemeAndApiUI() {
+        let savedTheme = 'dark';
+        try { savedTheme = localStorage.getItem('sacky_theme') || 'dark'; } catch (_) {}
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        el('themeToggleBtn').textContent = savedTheme === 'dark' ? '☀️ Giao diện Sáng' : '🌙 Giao diện Tối';
+
+        el('themeToggleBtn').addEventListener('click', () => {
+          const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try { localStorage.setItem('sacky_theme', next); } catch (_) {}
+          el('themeToggleBtn').textContent = next === 'dark' ? '☀️ Giao diện Sáng' : '🌙 Giao diện Tối';
+          if (state.lastResult) { renderResultsUI(state.lastResult); drawChromatogram(state.lastResult); }
+        });
+
+        el('apiKeyInput').value = window.GeminiService.getApiKey();
+        const savedModel = window.GeminiService.getModel();
+        if (['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3.6-flash'].includes(savedModel)) {
+          el('modelSelect').value = savedModel;
+        } else {
+          el('modelSelect').value = 'custom';
+          el('customModelInput').value = savedModel;
+          el('customModelInput').classList.remove('hidden');
+        }
+
+        el('modelSelect').addEventListener('change', () => {
+          if (el('modelSelect').value === 'custom') el('customModelInput').classList.remove('hidden');
+          else { el('customModelInput').classList.add('hidden'); window.GeminiService.setModel(el('modelSelect').value); refreshApiBadges(); }
+        });
+
+        el('apiDrawerToggleBtn').addEventListener('click', () => el('apiDrawer').classList.toggle('hidden'));
+
+        el('saveApiBtn').addEventListener('click', async () => {
+          const key = el('apiKeyInput').value.trim();
+          const chosenModel = el('modelSelect').value === 'custom' ? (el('customModelInput').value.trim() || 'gemini-3.5-flash-lite') : el('modelSelect').value;
+          window.GeminiService.setApiKey(key);
+          window.GeminiService.setModel(chosenModel);
+          refreshApiBadges();
+          if (!key) { el('apiTestStatus').textContent = 'Đã chuyển về Chế độ Offline.'; return; }
+          el('apiTestStatus').textContent = '⏳ Đang kiểm tra kết nối Gemini...';
+          el('saveApiBtn').disabled = true;
+          try {
+            const res = await window.GeminiService.testConnection();
+            el('apiTestStatus').textContent = `✅ Thành công (${res.modelUsed}): "${res.text}"`;
+            refreshApiBadges();
+          } catch (err) {
+            el('apiTestStatus').textContent = `⚠️ ${err.message}`;
+          } finally { el('saveApiBtn').disabled = false; }
+        });
+
+        el('clearApiBtn').addEventListener('click', () => {
+          el('apiKeyInput').value = '';
+          window.GeminiService.setApiKey('');
+          el('apiTestStatus').textContent = 'Đã xóa API Key.';
+          refreshApiBadges();
+        });
+        refreshApiBadges();
+      }
+
+      function populateSelect(selectEl, items, valKey = 'id', textKey = 'name') {
+        selectEl.innerHTML = items.map(it => `<option value="${escapeHtml(it[valKey])}">${escapeHtml(it[textKey])}</option>`).join('');
+      }
+
+      function renderAnalyteCheckboxes() {
+        const db = window.LAB_DB[state.tab];
+        el('analyteList').innerHTML = db.analytes.map(a => `
+          <label class="analyte-item">
+            <input type="checkbox" data-analyte="${escapeHtml(a.id)}" ${state.selectedAnalytes.has(a.id) ? 'checked' : ''} />
+            <span>
+              <span class="analyte-name ${a.name.includes('⚠️') ? 'trap' : ''}">${escapeHtml(a.name)}</span>
+              <span class="analyte-tag">${escapeHtml(a.tag || '')}</span>
+            </span>
+          </label>`).join('');
+
+        el('analyteList').querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const id = cb.getAttribute('data-analyte');
+            if (cb.checked) state.selectedAnalytes.add(id); else state.selectedAnalytes.delete(id);
+            evaluateAndDraw(false);
+          });
+        });
+      }
+
+      function updateDynamicControlLabels() {
+        state.s1 = Number(el('slider1').value);
+        state.s2 = Number(el('slider2').value);
+        if (state.tab === 'gc') {
+          el('slider1Label').textContent = el('gcTempModeSelect').value === 'grad' ? 'Nhiệt độ ĐẦU của lò:' : 'Nhiệt độ lò cố định:';
+          el('slider1Val').textContent = `${state.s1} °C`;
+          el('slider2Label').textContent = 'Tốc độ dòng khí mang (u):';
+          el('slider2Val').textContent = `${state.s2} cm/s`;
+        } else if (state.tab === 'hplc') {
+          el('slider1Label').textContent = el('columnSelect').value === 'silica' ? '% Dung môi phân cực phụ:' : '% Dung môi hữu cơ (ACN/MeOH):';
+          el('slider1Val').textContent = `${state.s1}%`;
+          el('slider2Label').textContent = 'Tốc độ bơm cao áp:';
+          el('slider2Val').textContent = `${(state.s2 / 10).toFixed(1)} mL/phút`;
+        } else {
+          el('slider1Label').textContent = 'Nồng độ ion rửa giải:';
+          el('slider1Val').textContent = `${state.s1} mM`;
+          el('slider2Label').textContent = 'Tốc độ bơm Pha động:';
+          el('slider2Val').textContent = `${(state.s2 / 10).toFixed(1)} mL/phút`;
+        }
+      }
+
+      function syncStateFromControls() {
+        state.solvent = el('solventSelect').value;
+        state.column = el('columnSelect').value;
+        state.length = Number(el('colLengthSelect').value);
+        state.mp = el('mobilePhaseSelect').value;
+        state.tempMode = el('gcTempModeSelect').value;
+        state.s1 = Number(el('slider1').value);
+        state.s2 = Number(el('slider2').value);
+        state.load = el('loadSelect').value;
+        state.detector = el('detectorSelect').value;
+      }
+
+      function switchTab(mode, skipPreset = false) {
+        state.tab = mode;
+        ['gc', 'hplc', 'ic'].forEach(m => el(`tab_${m}`).classList.toggle('active', m === mode));
+        const db = window.LAB_DB[mode];
+        el('setupTitle').textContent = `Cài đặt ${db.label}`;
+        el('gcTempModeWrap').classList.toggle('hidden', mode !== 'gc');
+
+        const s1 = el('slider1'), s2 = el('slider2');
+        if (mode === 'gc') { s1.min = 50; s1.max = 310; s1.step = 5; s2.min = 6; s2.max = 60; s2.step = 2; }
+        else if (mode === 'hplc') { s1.min = 15; s1.max = 88; s1.step = 1; s2.min = 4; s2.max = 25; s2.step = 1; }
+        else { s1.min = 1; s1.max = 18; s1.step = 1; s2.min = 4; s2.max = 25; s2.step = 1; }
+
+        populateSelect(el('missionSelect'), db.missions, 'id', 'title');
+        populateSelect(el('solventSelect'), db.solvents);
+        populateSelect(el('columnSelect'), db.columns);
+        populateSelect(el('colLengthSelect'), db.lengths, 'val', 'name');
+        populateSelect(el('mobilePhaseSelect'), db.mobilePhases);
+        populateSelect(el('detectorSelect'), db.detectors);
+
+        if (!skipPreset) loadMissionPreset(db.missions[0], 'solution', true);
+      }
+
+      function loadMissionPreset(mission, presetKey = 'solution', animate = true) {
+        state.activeMission = mission;
+        if (mission.id) el('missionSelect').value = mission.id;
+        el('syncStatusPill').textContent = `Đang đồng bộ: ${mission.shortLabel || mission.title.slice(0, 42)}`;
+        el('missionGuideBox').innerHTML = mission.guideHtml;
+
+        const qBox = el('quantMathBox');
+        if (mission.quantHtml) { qBox.innerHTML = mission.quantHtml; qBox.classList.remove('hidden'); }
+        else { qBox.innerHTML = ''; qBox.classList.add('hidden'); }
+
+        const cfg = mission[presetKey] || mission.solution;
+        state.selectedAnalytes = new Set(cfg.analytes || []);
+        renderAnalyteCheckboxes();
+        if (cfg.solvent) el('solventSelect').value = cfg.solvent;
+        if (cfg.column) el('columnSelect').value = cfg.column;
+        if (cfg.length) el('colLengthSelect').value = String(cfg.length);
+        if (cfg.mp) el('mobilePhaseSelect').value = cfg.mp;
+        if (cfg.tempMode) el('gcTempModeSelect').value = cfg.tempMode;
+        if (cfg.s1 !== undefined) el('slider1').value = cfg.s1;
+        if (cfg.s2 !== undefined) el('slider2').value = cfg.s2;
+        if (cfg.load) el('loadSelect').value = cfg.load;
+        if (cfg.detector) el('detectorSelect').value = cfg.detector;
+
+        updateDynamicControlLabels();
+        syncStateFromControls();
+        evaluateAndDraw(animate);
+      }
+
+      function asymmetricGauss(t, mu, sigma, asym) {
+        const s = t < mu ? sigma * (2 / (1 + asym)) : sigma * (2 * asym / (1 + asym));
+        const z = (t - mu) / s;
+        return Math.exp(-0.5 * z * z);
+      }
+
+      function drawChromatogram(res) {
+        const canvas = el('chromCanvas'), ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        const W = Math.max(300, canvas.getBoundingClientRect().width), H = 280;
+        if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+          canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+
+        const colors = getThemeColors(), maxT = 15.0;
+        const padL = 46, padR = 16, padT = 22, padB = 36;
+        const plotW = W - padL - padR, plotH = H - padT - padB, baseLineY = padT + plotH - 12;
+
+        ctx.strokeStyle = colors.border; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH); ctx.stroke();
+
+        ctx.font = '12px sans-serif'; ctx.fillStyle = colors.muted; ctx.textAlign = 'center';
+        for (let t = 0; t <= maxT; t += 2) {
+          const x = padL + (t / maxT) * plotW;
+          ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke(); ctx.globalAlpha = 1;
+          ctx.fillText(String(t), x, padT + plotH + 16);
+        }
+        ctx.fillText('Thời gian lưu (phút)', padL + plotW / 2, H - 4);
+        ctx.save(); ctx.translate(14, padT + plotH / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(window.LAB_DB[state.tab].yAxisLabel, 0, 0); ctx.restore();
+
+        const cutoffT = state.animProgress * maxT;
+        if (res.tM <= maxT && cutoffT >= res.tM) {
+          const xm = padL + (res.tM / maxT) * plotW;
+          ctx.save(); ctx.strokeStyle = colors.muted; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(xm, padT + 10); ctx.lineTo(xm, baseLineY); ctx.stroke(); ctx.restore();
+          ctx.font = '12px monospace'; ctx.fillStyle = colors.muted; ctx.fillText('tM', xm, padT + 13);
+        }
+
+        const steps = Math.max(220, Math.floor(plotW * 1.2));
+        const visPeaks = res.peaks.filter(p => p.amp > 0.03);
+
+        visPeaks.forEach(p => {
+          const hPx = plotH * 0.68 * p.amp * Math.min(1.05, 0.32 / Math.sqrt(Math.max(0.04, p.sigma)));
+          ctx.save(); ctx.strokeStyle = colors.series[p.colorIdx]; ctx.globalAlpha = 0.5; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.3; ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const t = (i / steps) * cutoffT, x = padL + (t / maxT) * plotW;
+            const bleed = res.baselineBleed && t > 6 ? Math.pow((t - 6) / 9, 2.2) * (plotH * 0.42) : 0;
+            const y = Math.max(padT + 2, baseLineY - bleed - hPx * asymmetricGauss(t, p.tR, p.sigma, p.asymmetry));
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke(); ctx.restore();
+        });
+
+        ctx.strokeStyle = colors.fg; ctx.lineWidth = 2; ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * cutoffT, x = padL + (t / maxT) * plotW;
+          let sig = plotH * 0.05 * Math.exp(-0.5 * Math.pow((t - res.tM) / 0.06, 2));
+          if (res.solventSpike && state.tab === 'gc') sig += plotH * 0.76 * Math.exp(-0.5 * Math.pow((t - res.tM * 1.18) / 0.11, 2));
+          if (res.solventSpike === 'tap' && state.tab === 'ic') sig += plotH * 0.18 * Math.exp(-0.5 * Math.pow((t - res.tM * 2.4) / 0.18, 2));
+          if (res.baselineBleed && t > 6) sig += Math.pow((t - 6) / 9, 2.2) * (plotH * 0.42) + Math.sin(t * 18) * 1.6;
+          visPeaks.forEach(p => {
+            const hPx = plotH * 0.68 * p.amp * Math.min(1.05, 0.32 / Math.sqrt(Math.max(0.04, p.sigma)));
+            sig += hPx * asymmetricGauss(t, p.tR, p.sigma, p.asymmetry);
+          });
+          const y = Math.max(padT + 2, baseLineY - sig);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        visPeaks.forEach((p, idx) => {
+          if (p.tR <= cutoffT && p.tR <= maxT) {
+            const x = padL + (p.tR / maxT) * plotW;
+            const hPx = plotH * 0.68 * p.amp * Math.min(1.05, 0.32 / Math.sqrt(Math.max(0.04, p.sigma)));
+            const bleed = res.baselineBleed && p.tR > 6 ? Math.pow((p.tR - 6) / 9, 2.2) * (plotH * 0.42) : 0;
+            ctx.fillStyle = colors.series[p.colorIdx];
+            ctx.fillText(`(${idx + 1})`, x, Math.max(padT + 14, baseLineY - bleed - hPx - 7));
+          }
+        });
+      }
+
+      function getOptionLabel(selectEl, val) {
+        const opt = Array.from(selectEl.options).find(o => String(o.value) === String(val));
+        return opt ? opt.text : String(val);
+      }
+
+      function buildMissionSyncCardHtml(res) {
+        const m = state.activeMission;
+        if (!m || !m.solution) return '';
+        const sol = m.solution, db = window.LAB_DB[state.tab];
+        const hasErrOrWarn = res.diagnostics.some(d => d.level === 'err' || d.level === 'warn');
+        const diffSteps = [];
+        const missingIds = (sol.analytes || []).filter(id => !state.selectedAnalytes.has(id));
+        const trapIds = Array.from(state.selectedAnalytes).filter(id => db.analytes.find(x => x.id === id)?.name.includes('⚠️'));
+
+        if (missingIds.length > 0 || trapIds.length > 0) {
+          let msg = '<strong>Bước 1 (Chọn chất):</strong> ';
+          if (missingIds.length > 0) msg += `Cần tick thêm: <strong>${missingIds.map(id => db.analytes.find(x => x.id === id)?.name || id).join(', ')}</strong>. `;
+          if (trapIds.length > 0) msg += `Bỏ tick chất bẫy: <strong>${trapIds.map(id => db.analytes.find(x => x.id === id)?.name || id).join(', ')}</strong>.`;
+          diffSteps.push(msg);
+        }
+        if (state.solvent !== sol.solvent && hasErrOrWarn) diffSteps.push(`<strong>Bước 2 (Dung môi):</strong> Đổi sang <strong>"${escapeHtml(getOptionLabel(el('solventSelect'), sol.solvent))}"</strong>.`);
+        if (state.column !== sol.column) diffSteps.push(`<strong>Bước 3 (Cột tách):</strong> Đổi sang <strong>"${escapeHtml(getOptionLabel(el('columnSelect'), sol.column))}"</strong>.`);
+        if (String(state.length) !== String(sol.length) && hasErrOrWarn) diffSteps.push(`<strong>Chiều dài cột (L):</strong> Chỉnh sang <strong>${escapeHtml(getOptionLabel(el('colLengthSelect'), sol.length))}</strong>.`);
+        if (state.mp !== sol.mp && hasErrOrWarn) diffSteps.push(`<strong>Bước 4 (Pha động):</strong> Đổi sang <strong>"${escapeHtml(getOptionLabel(el('mobilePhaseSelect'), sol.mp))}"</strong>.`);
+        if (state.tab === 'gc' && state.tempMode !== sol.tempMode && hasErrOrWarn) diffSteps.push(`<strong>Chế độ nhiệt lò:</strong> Chuyển sang <strong>${sol.tempMode === 'grad' ? 'Gradient nhiệt độ' : 'Đẳng nhiệt'}</strong>.`);
+        if (Math.abs(state.s1 - Number(sol.s1)) >= (state.tab === 'gc' ? 18 : 3) && hasErrOrWarn) diffSteps.push(`<strong>Thanh trượt Bước 4:</strong> Chỉnh về khoảng <strong>${sol.s1}${state.tab === 'gc' ? ' °C' : (state.tab === 'hplc' ? '%' : ' mM')}</strong>.`);
+        if (state.load === 'overload') diffSteps.push(`<strong>Lượng mẫu tiêm:</strong> Đưa về <strong>Vừa chuẩn</strong>.`);
+        if (state.detector !== sol.detector && hasErrOrWarn) diffSteps.push(`<strong>Bước 5 (Đầu dò):</strong> Đổi sang <strong>"${escapeHtml(getOptionLabel(el('detectorSelect'), sol.detector))}"</strong>.`);
+
+        const slideHtml = m.slideKnowledge || 'Áp dụng nguyên lý phân bố SP–MP và mốc R ≥ 1.5 trong bộ 3 slide bài giảng.';
+        const extraHtml = m.extraKnowledge || 'Thực tế luôn kiểm tra mẫu chuẩn QC và mẫu trắng Blank.';
+
+        if (hasErrOrWarn || missingIds.length > 0) {
+          return `
+            <div class="sync-coach-card">
+              <div class="flex-between">
+                <strong>🧭 Đồng bộ chấm bài tập: "${escapeHtml(m.title)}"</strong>
+                <button type="button" data-rerun-sol="1" class="btn btn-primary btn-sm">🔄 Tự chỉnh đúng &amp; Chạy lại bài này</button>
+              </div>
+              <div style="margin-top:8px;">
+                <strong style="color:var(--status-warn);">1️⃣ Hướng dẫn cách chạy lại từng bước:</strong>
+                ${diffSteps.length > 0 ? `<ul>${diffSteps.map(s => `<li>${s}</li>`).join('')}</ul>` : '<p>Tinh chỉnh nhẹ thanh trượt ở Bước 4 để mọi cặp peak đạt R ≥ 1.5.</p>'}
+              </div>
+              <div class="knowledge-split">
+                <div class="knowledge-box"><strong>📘 2️⃣ Lý giải theo Slide bài giảng:</strong><div style="margin-top:4px;color:var(--text-secondary);">${slideHtml}</div></div>
+                <div class="knowledge-box"><strong>🌍 3️⃣ Kiến thức mở rộng ngoài chương trình:</strong><div style="margin-top:4px;color:var(--text-secondary);">${extraHtml}</div></div>
+              </div>
+            </div>`;
+        }
+
+        return `
+          <div class="sync-coach-card" style="border-color:var(--status-ok);">
+            <strong style="color:var(--status-ok);">🎯 Hoàn thành chuẩn bài tập: "${escapeHtml(m.title)}" (R ≥ 1.5)</strong>
+            <div class="knowledge-split">
+              <div class="knowledge-box"><strong>📘 Kiến thức trong Slide:</strong><div style="margin-top:4px;color:var(--text-secondary);">${slideHtml}</div></div>
+              <div class="knowledge-box"><strong>🌍 Kiến thức mở rộng thực tế:</strong><div style="margin-top:4px;color:var(--text-secondary);">${extraHtml}</div></div>
+            </div>
+          </div>`;
+      }
+
+      function renderResultsUI(res) {
+        const colors = getThemeColors();
+        el('deadTimeBadge').textContent = `tM = ${res.tM.toFixed(2)} phút`;
+        const hasErr = res.diagnostics.some(d => d.level === 'err'), hasWarn = res.diagnostics.some(d => d.level === 'warn');
+        const badge = el('overallStatusBadge');
+        badge.className = hasErr ? 'pill pill-err' : (hasWarn ? 'pill pill-warn' : 'pill pill-ok');
+        badge.textContent = hasErr ? '❌ Đang lỗi cấu hình — Xem hướng dẫn sửa bên dưới' : (hasWarn ? '⚠️ Chưa tối ưu (R < 1.5 hoặc bè peak)' : '✅ Đạt chuẩn phòng Lab (R ≥ 1.5)');
+
+        const visPeaks = res.peaks.filter(p => p.amp > 0.03);
+        el('peakLegend').innerHTML = visPeaks.length === 0
+          ? `<span style="color:var(--text-muted);">Không có peak hiện trên sắc ký đồ.</span>`
+          : visPeaks.map((p, idx) => `<span class="legend-item"><span class="legend-dot" style="background:${colors.series[p.colorIdx]};"></span><strong>(${idx + 1}) ${escapeHtml(p.analyte.name)}${p.tR > 15 ? ' (>15p)' : ''}</strong></span>`).join('');
+
+        let vIdx = 0;
+        el('metricsTableBody').innerHTML = res.peaks.length === 0
+          ? `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">Chưa có dữ liệu peak.</td></tr>`
+          : res.peaks.map(p => {
+              if (p.amp <= 0.03) return `<tr><td><strong>${escapeHtml(p.analyte.name)}</strong></td><td colspan="5" style="color:var(--status-err);">Không lên tín hiệu trên đầu dò hiện tại!</td></tr>`;
+              if (p.tR > 15.0) return `<tr><td><strong>${escapeHtml(p.analyte.name)}</strong></td><td class="mono">${p.tR.toFixed(1)}p</td><td colspan="4" style="color:var(--status-warn);">Ra quá muộn (>15p) — cần tăng sức rửa giải / Gradient!</td></tr>`;
+              vIdx++;
+              let rCell = `<span style="color:var(--text-muted);">— (Peak đầu)</span>`;
+              if (p.R_prev != null) {
+                const col = p.R_prev >= 1.5 ? colors.ok : (p.R_prev >= 1.0 ? colors.warn : colors.err);
+                rCell = `<strong class="mono" style="color:${col};">R = ${p.R_prev.toFixed(2)} (${p.R_prev >= 1.5 ? 'Đạt ≥1.5' : 'Chập!'})</strong>`;
+              }
+              return `<tr><td><strong>(${vIdx}) ${escapeHtml(p.analyte.name)}</strong></td><td class="mono">${p.tR.toFixed(2)}</td><td class="mono">${p.wb.toFixed(2)}</td><td class="mono">${p.k.toFixed(2)}</td><td class="mono">${p.n.toLocaleString()}</td><td>${rCell}</td></tr>`;
+            }).join('');
+
+        el('diagCountBadge').textContent = `${res.diagnostics.length} nhận xét`;
+        el('diagnosticList').innerHTML = buildMissionSyncCardHtml(res) + res.diagnostics.map(d => `
+          <div class="diag-card ${d.level}">
+            <strong>${d.level === 'err' ? '❌ Bắt bệnh lỗi sai:' : (d.level === 'warn' ? '💡 Gợi ý chỉnh máy:' : '✅ Chuẩn xác:')} ${d.title}</strong>
+            <div style="margin-top:4px;color:var(--text-secondary);">${d.body}</div>
+          </div>`).join('');
+
+        const rerunBtn = el('diagnosticList').querySelector('[data-rerun-sol]');
+        if (rerunBtn && state.activeMission) rerunBtn.addEventListener('click', () => loadMissionPreset(state.activeMission, 'solution', true));
+        renderQuickChips(res);
+      }
+
+      function evaluateAndDraw(animate = false) {
+        syncStateFromControls();
+        state.lastResult = window.ChromatoSimulator.run(state.tab, state);
+        renderResultsUI(state.lastResult);
+        if (state.animFrame) cancelAnimationFrame(state.animFrame);
+        if (!animate) { state.animProgress = 1; drawChromatogram(state.lastResult); return; }
+        state.animProgress = 0; let startTs = null;
+        function step(ts) {
+          if (!startTs) startTs = ts;
+          state.animProgress = Math.min(1, (ts - startTs) / 1300);
+          drawChromatogram(state.lastResult);
+          if (state.animProgress < 1) state.animFrame = requestAnimationFrame(step); else state.animFrame = null;
+        }
+        state.animFrame = requestAnimationFrame(step);
+      }
+
+      function buildLiveStateText() {
+        const db = window.LAB_DB[state.tab];
+        const chosen = db.analytes.filter(a => state.selectedAnalytes.has(a.id)).map(a => a.name);
+        const res = state.lastResult || { tM: 0, peaks: [], diagnostics: [] };
+        const peakLines = res.peaks.map((p, i) => p.amp <= 0.03 ? `  - ${p.analyte.name}: KHÔNG LÊN PEAK` : `  - Peak ${i + 1} (${p.analyte.name}): tR=${p.tR.toFixed(2)}p, wb=${p.wb.toFixed(2)}p, k=${p.k.toFixed(2)}, n=${p.n}${p.R_prev != null ? `, R=${p.R_prev.toFixed(2)}` : ''}`).join('\n');
+        return `Hệ máy: ${db.label}\nĐề đang làm: ${state.activeMission ? state.activeMission.title : 'Tự chọn'}\nMẫu: ${chosen.join(', ')}\nDung môi: ${getOptionLabel(el('solventSelect'), state.solvent)}\nCột: ${getOptionLabel(el('columnSelect'), state.column)} (L=${state.length})\nPha động: ${getOptionLabel(el('mobilePhaseSelect'), state.mp)} (${el('slider1Val').textContent}, ${el('slider2Val').textContent})\nĐầu dò: ${getOptionLabel(el('detectorSelect'), state.detector)}\nKết quả (tM=${res.tM.toFixed(2)}p):\n${peakLines}`;
+      }
+
+      function appendChatMessage(role, htmlBody, showAutoFixBtn = false) {
+        const thread = el('tutorChatHistory');
+        const row = document.createElement('div'); row.className = `msg-row ${role}`;
+        const bubble = document.createElement('div'); bubble.className = 'msg-bubble';
+        if (role === 'user') bubble.textContent = htmlBody;
+        else {
+          bubble.innerHTML = `<div style="font-weight:700;margin-bottom:4px;">👨‍🏫 Thầy Giáo AI:</div><div>${htmlBody}</div>
+            ${showAutoFixBtn && state.activeMission ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border-subtle);"><button type="button" class="btn btn-primary btn-sm" data-chat-autofix="1">✨ Tự vặn máy về cấu hình chuẩn</button></div>` : ''}`;
+        }
+        row.appendChild(bubble); thread.appendChild(row); thread.scrollTop = thread.scrollHeight;
+        const fixBtn = bubble.querySelector('[data-chat-autofix]');
+        if (fixBtn) fixBtn.addEventListener('click', () => { if (state.activeMission) loadMissionPreset(state.activeMission, 'solution', true); });
+        return bubble;
+      }
+
+      function offlineTutorFallback(question) {
+        const q = normVN(question);
+        const res = state.lastResult, vis = res?.visiblePeaks || [];
+        if (/\b(tang cot|giam cot|60\s*m|15\s*m|chieu dai cot)\b/.test(q)) {
+          return `<p><strong>Tại sao phải TĂNG chiều dài cột (lên 60 m) chứ không GIẢM cột khi muốn tách 2 peak chập nhau?</strong></p><ul><li>Tưởng tượng 2 vận động viên chạy tốc độ sát nhau: đường đua quá ngắn (15 m) thì họ về đích cùng lúc → <strong>chập peak</strong>!</li><li>Theo công thức Slide 28: tăng chiều dài cột <code>L</code> làm tăng số đĩa lý thuyết <code>n = L / h</code>, mà độ phân giải tỉ lệ với căn bậc hai chiều dài cột (<code>R ∝ √n ∝ √L</code>). Tăng cột từ 15 m lên 60 m giúp độ phân giải <code>R</code> tăng gấp đôi!</li></ul>`;
+        }
+        if (/\b(tinh|cong thuc|so dia|do phan giai)\b/.test(q) && vis.length >= 1) {
+          const p1 = vis[0];
+          let out = `<p><strong>Tính trực tiếp từ số liệu trên giản đồ (<code>tM = ${res.tM.toFixed(2)}p</code>):</strong></p><ul><li>Peak 1 (${escapeHtml(p1.analyte.name)}): <code>k₁ = ${p1.k.toFixed(2)}</code>; Số đĩa <code>n₁ = 16(tR₁/wb₁)² = ${p1.n.toLocaleString()} đĩa</code>.</li>`;
+          if (vis.length >= 2) {
+            const p2 = vis[1], R12 = (2 * (p2.tR - p1.tR)) / (p1.wb + p2.wb);
+            out += `<li>Độ phân giải cặp 1–2: <code>R = 2(${p2.tR.toFixed(2)} - ${p1.tR.toFixed(2)}) / (${p1.wb.toFixed(2)} + ${p2.wb.toFixed(2)}) = ${R12.toFixed(2)}</code>.</li>`;
+          }
+          return out + '</ul>';
+        }
+        return `<p><strong>Nhận xét trực tiếp trên máy bạn đang cài:</strong></p><ul>${(res?.diagnostics || []).map(d => `<li><strong>${d.title}</strong> ${d.body}</li>`).join('')}</ul>`;
+      }
+
+      async function handleAskQuestion(rawQ) {
+        const q = String(rawQ || '').trim();
+        if (!q) return;
+        appendChatMessage('user', q);
+        state.chatHistory.push({ role: 'user', text: q });
+
+        if (!window.GeminiService.getApiKey()) {
+          appendChatMessage('ai', offlineTutorFallback(q), state.lastResult?.diagnostics.some(d => d.level !== 'ok'));
+          return;
+        }
+
+        const loadingBubble = appendChatMessage('ai', '<p style="color:var(--text-muted);">⏳ Thầy Gemini đang đọc sắc ký đồ để trả lời...</p>');
+        el('sendChatBtn').disabled = true;
+        try {
+          const res = await window.GeminiService.askLiveTutor({ question: q, liveStateText: buildLiveStateText(), chatHistory: state.chatHistory, attachedImage: state.uploadedImage });
+          refreshApiBadges();
+          state.chatHistory.push({ role: 'model', text: res.text });
+          loadingBubble.innerHTML = `<div class="flex-between" style="margin-bottom:4px;"><strong>👨‍🏫 Thầy Giáo Gemini (${escapeHtml(res.modelUsed)}):</strong><span class="mono" style="font-size:0.72rem;color:var(--text-muted);">~${res.tokensUsed} tokens</span></div><div>${window.GeminiService.formatMarkdownToHtml(res.text)}</div>`;
+        } catch (err) {
+          loadingBubble.innerHTML = `<div style="color:var(--status-warn);font-weight:600;margin-bottom:6px;">⚠️ ${escapeHtml(err.message)}</div><div>${offlineTutorFallback(q)}</div>`;
+        } finally { el('sendChatBtn').disabled = false; }
+      }
+
+      function renderQuickChips(res) {
+        const hasIssues = res.diagnostics.some(d => d.level !== 'ok');
+        const chips = hasIssues
+          ? ['Tại sao giản đồ hiện tại bị lỗi / chập peak?', 'Tại sao phải tăng cột lên 60 m mà không giảm cột?', 'Giải mẫu cách tính R, k và số đĩa n của giản đồ này!']
+          : ['Giải thích thứ tự ra khỏi cột của các chất đang chạy?', 'Tại sao tăng chiều dài cột lên 60 m lại tăng độ phân giải R?', 'Giải chi tiết cách tính R, k, số đĩa n của giản đồ này!'];
+        el('tutorQuickChips').innerHTML = chips.map(c => `<button type="button" class="chip-btn" data-q="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
+        el('tutorQuickChips').querySelectorAll('[data-q]').forEach(btn => btn.addEventListener('click', () => handleAskQuestion(btn.getAttribute('data-q'))));
+      }
+
+      function resetChatGreeting() {
+        state.chatHistory = []; el('tutorChatHistory').innerHTML = '';
+        appendChatMessage('ai', `<p>Chào em! Thầy đang quan sát trực tiếp <strong>${escapeHtml(window.LAB_DB[state.tab].label)}</strong>. Em có thể chạy thử các bài tập hoặc hỏi bất kỳ câu hỏi nào ngay tại đây!</p>`);
+      }
+
+      function ensureAnalyteInTabDb(tab, itemObj) {
+        const arr = window.LAB_DB[tab].analytes;
+        const idx = arr.findIndex(x => x.id === itemObj.id);
+        if (idx >= 0) arr[idx] = itemObj; else arr.unshift(itemObj);
+      }
+
+      function registerAndActivateUploadedMission(targetTab, customMission, runMode) {
+        const db = window.LAB_DB[targetTab];
+        const idx = db.missions.findIndex(m => m.id === 'uploaded_ex');
+        if (idx >= 0) db.missions[idx] = customMission; else db.missions.unshift(customMission);
+        switchTab(targetTab, true);
+        loadMissionPreset(customMission, runMode === 'solution' ? 'solution' : 'bugDemo', true);
+        resetChatGreeting();
+        appendChatMessage('ai', `<p>Đã đồng bộ bài <strong>"${escapeHtml(customMission.title)}"</strong> vào <strong>${escapeHtml(db.label)}</strong>!</p>`, runMode === 'practice');
+      }
+
+      function syncOfflineExercise(rawText, runMode) {
+        const norm = normVN(rawText);
+        let targetTab = /\b(hplc|pha dao|pha thuong|c18|aflatoxin|paraben|fructose|sucrose)\b/.test(norm) ? 'hplc' : (/\b(ic|trao doi ion|sac ky ion|cation|anion|na\+|k\+|ca2\+|cl\-|f\-|no3|so4|po4|br\-|fluoride|nitrate|sulfate)\b/.test(norm) ? 'ic' : 'gc');
+        const shortTitle = (rawText.split(/\r?\n/)[0] || 'Bài tập tải lên').slice(0, 68);
+        const secMatches = [...rawText.matchAll(/(\d+(?:[\.,]\d+)?)\s*(giây|giay|s\b|phút|phut|min)/gi)];
+        const colLenMatch = rawText.match(/(?:chiều dài cột|chieu dai cot|cột dài|L\s*=)\s*(\d+(?:[\.,]\d+)?)\s*(m\b|cm\b|mm\b)/i);
+
+        if (secMatches.length >= 4 && targetTab === 'gc') {
+          const vals = secMatches.slice(0, 4).map(m => { const num = parseFloat(m[1].replace(',', '.')); const inSec = ['giay', 's'].includes(normVN(m[2])); return { rawNum: num, minVal: inSec ? num / 60 : num, unitLabel: inSec ? 'giây' : 'phút' }; });
+          let [tRA_o, wA_o, tRB_o, wB_o] = vals;
+          const L_m = colLenMatch ? parseFloat(colLenMatch[1].replace(',', '.')) : 60, snapLen = L_m >= 45 ? 60 : 30;
+          const R_ex = (2 * (tRB_o.rawNum - tRA_o.rawNum)) / (wA_o.rawNum + wB_o.rawNum), nA_ex = 16 * Math.pow(tRA_o.rawNum / wA_o.rawNum, 2), hA_mm = (L_m * 1000) / nA_ex;
+          ensureAnalyteInTabDb('gc', { id: 'upl_b', name: `📌 Chất B (${tRB_o.rawNum} ${tRB_o.unitLabel})`, tag: `wb = ${wB_o.rawNum} ${wB_o.unitLabel}`, type: 'volatile', bp: 124, polarity: 0.45, fid: 0.95, exactSpec: { baseTrMin: Math.min(14.2, tRB_o.minVal), baseWbMin: Math.max(0.08, wB_o.minVal), refTemp: 100, refLen: snapLen, refU: 28 } });
+          ensureAnalyteInTabDb('gc', { id: 'upl_a', name: `📌 Chất A (${tRA_o.rawNum} ${tRA_o.unitLabel})`, tag: `wb = ${wA_o.rawNum} ${wA_o.unitLabel}`, type: 'volatile', bp: 115, polarity: 0.45, fid: 0.95, exactSpec: { baseTrMin: Math.min(13.2, tRA_o.minVal), baseWbMin: Math.max(0.08, wA_o.minVal), refTemp: 100, refLen: snapLen, refU: 28 } });
+          return registerAndActivateUploadedMission('gc', {
+            id: 'uploaded_ex', shortLabel: 'Bài định lượng vừa tải', title: `📌 [Đề tải lên] ${shortTitle}`,
+            guideHtml: `<strong>Quy trình chuẩn:</strong> Chất A & B | Dung môi Acetone | Cột OV-17 (${snapLen} m) | Lò 100°C, He 28 cm/s | Đầu dò FID.`,
+            quantHtml: `<strong>📐 Lời giải tự động:</strong> R = <strong>${R_ex.toFixed(2)}</strong> (${R_ex >= 1.5 ? 'Tách hoàn toàn' : 'Chưa tách hoàn toàn'}) | nA = <strong>${Math.round(nA_ex).toLocaleString()} đĩa</strong> | hA = <strong>${hA_mm.toFixed(2)} mm</strong>`,
+            solution: { analytes: ['upl_a', 'upl_b'], solvent: 'acetone', column: 'ov17', length: snapLen, mp: 'he', tempMode: 'iso', s1: 100, s2: 28, load: 'normal', detector: 'fid' },
+            bugDemo: { analytes: ['upl_a', 'upl_b'], solvent: 'water', column: 'ov1', length: 15, mp: 'n2', tempMode: 'iso', s1: 185, s2: 48, load: 'overload', detector: 'fid' }
+          }, runMode);
+        }
+
+        if (targetTab === 'hplc') {
+          return registerAndActivateUploadedMission('hplc', {
+            id: 'uploaded_ex', shortLabel: 'Bài HPLC vừa tải', title: `📌 [Đề tải lên] ${shortTitle}`,
+            guideHtml: `<strong>Cách vận hành chuẩn HPLC:</strong> Chọn Aflatoxin B1, Methyl & Propyl paraben | Cột C18 (150 mm) | ACN + Đệm (42%) | Đầu dò UV-Vis hoặc LC-MS.`,
+            solution: { analytes: ['m_paraben', 'aflatoxin', 'p_paraben'], solvent: 'meoh_h2o', column: 'c18', length: 150, mp: 'acn_buf', tempMode: 'iso', s1: 42, s2: 10, load: 'normal', detector: 'uv' },
+            bugDemo: { analytes: ['m_paraben', 'aflatoxin', 'p_paraben'], solvent: 'hexane_lc', column: 'silica', length: 100, mp: 'acn_buf', tempMode: 'iso', s1: 80, s2: 20, load: 'overload', detector: 'fld' }
+          }, runMode);
+        }
+
+        if (targetTab === 'ic') {
+          ensureAnalyteInTabDb('ic', { id: 'ext_br', name: '📌 Ion Bromide Br⁻ (1-)', tag: 'Anion 1-', charge: -1, affinity: 3.1, cond: 0.90, uv: 0.25 });
+          ensureAnalyteInTabDb('ic', { id: 'ext_po4', name: '📌 Ion Phosphate PO₄³⁻', tag: 'Anion đa điện tích', charge: -2, affinity: 4.7, cond: 0.93, uv: 0.0 });
+          return registerAndActivateUploadedMission('ic', {
+            id: 'uploaded_ex', shortLabel: 'Bài IC vừa tải', title: `📌 [Đề tải lên] ${shortTitle}`,
+            guideHtml: `<strong>Cách vận hành chuẩn IC:</strong> 6 Anion | Nước siêu tinh khiết | Cột Anionit Base Mạnh (250 mm) | Đệm Na₂CO₃/NaHCO₃ (4 mM) | Đầu dò Độ dẫn điện.`,
+            solution: { analytes: ['f', 'cl', 'ext_br', 'no3', 'ext_po4', 'so4'], solvent: 'di_water', column: 'sax', length: 250, mp: 'carb', tempMode: 'iso', s1: 4, s2: 10, load: 'normal', detector: 'cond' },
+            bugDemo: { analytes: ['f', 'cl', 'ext_br', 'no3', 'ext_po4', 'so4'], solvent: 'tap_water', column: 'scx', length: 150, mp: 'hno3', tempMode: 'iso', s1: 12, s2: 18, load: 'normal', detector: 'uv_ic' }
+          }, runMode);
+        }
+
+        const q5 = [
+          { id: 'q5_1', name: '📌 Chất 1 (Phân cực cao, sôi thấp)', tag: 'Cụm 1–5', type: 'volatile', bp: 66, polarity: 0.88, fid: 0.9 },
+          { id: 'q5_2', name: '📌 Chất 2 (Phân cực cao, sôi sát 1)', tag: 'Cụm 1–5', type: 'volatile', bp: 72, polarity: 0.88, fid: 0.95 },
+          { id: 'q5_34', name: '📌 Chất 3–4 (Phân cực cao, Ts ~92°C)', tag: 'Cụm 1–5', type: 'volatile', bp: 92, polarity: 0.86, fid: 0.92 },
+          { id: 'q5_5', name: '📌 Chất 5 (Phân cực cao, Ts ~118°C)', tag: 'Cuối cụm 1–5', type: 'volatile', bp: 118, polarity: 0.85, fid: 0.88 },
+          { id: 'q5_69', name: '📌 Chất 6–9 (Phân cực cao, Ts 195°C)', tag: 'Cuối giản đồ', type: 'volatile', bp: 195, polarity: 0.88, fid: 0.88 }
+        ];
+        for (let i = q5.length - 1; i >= 0; i--) ensureAnalyteInTabDb('gc', q5[i]);
+        const ids = q5.map(x => x.id);
+        registerAndActivateUploadedMission('gc', {
+          id: 'uploaded_ex', shortLabel: 'Đề thi Câu 5 (9 chất GC)', title: `📌 [Đề tải lên] ${shortTitle}`,
+          guideHtml: `<strong>Cách vận hành chuẩn tách cụm 1–5:</strong> Cột Carbowax (60 m) | Gradient nhiệt độ khởi đầu thấp 60 °C | Đầu dò FID.`,
+          solution: { analytes: ids, solvent: 'none', column: 'carbowax', length: 60, mp: 'he', tempMode: 'grad', s1: 60, s2: 26, load: 'normal', detector: 'fid' },
+          bugDemo: { analytes: ids, solvent: 'none', column: 'ov1', length: 15, mp: 'he', tempMode: 'iso', s1: 165, s2: 34, load: 'normal', detector: 'fid' }
+        }, runMode);
+      }
+
+      async function handleSyncUploadedExercise(runMode = 'practice') {
+        const rawText = el('exerciseTextarea').value.trim();
+        if (!rawText && !state.uploadedImage) { el('parseFeedbackText').textContent = '⚠️ Hãy nhập đề bài hoặc tải ảnh đề lên trước nhé!'; return; }
+        if (window.GeminiService.getApiKey()) {
+          el('parseFeedbackText').textContent = '⏳ Gemini AI đang đọc đề và đồng bộ...';
+          try {
+            const { parsed, modelUsed } = await window.GeminiService.parseExerciseMultimodal({ rawText, imageObj: state.uploadedImage });
+            refreshApiBadges();
+            const targetTab = ['gc', 'hplc', 'ic'].includes(parsed.tab) ? parsed.tab : 'gc';
+            if (Array.isArray(parsed.newAnalytes)) parsed.newAnalytes.forEach(it => { if (it && it.id && it.name) ensureAnalyteInTabDb(targetTab, it); });
+            const db = window.LAB_DB[targetTab];
+            const validIds = (parsed.selectedIds || []).filter(id => db.analytes.some(a => a.id === id));
+            const finalIds = validIds.length > 0 ? validIds : db.missions[0].solution.analytes;
+            registerAndActivateUploadedMission(targetTab, {
+              id: 'uploaded_ex', shortLabel: 'Bài AI vừa đồng bộ', title: `📌 [AI] ${parsed.title || 'Bài tải lên'}`,
+              guideHtml: `<strong>Quy trình chuẩn:</strong> ${escapeHtml(parsed.sopText || '')}`,
+              quantHtml: parsed.quantSolution ? window.GeminiService.formatMarkdownToHtml(parsed.quantSolution) : '',
+              solution: { ...db.missions[0].solution, ...(parsed.solution || {}), analytes: finalIds },
+              bugDemo: { ...db.missions[0].bugDemo, ...(parsed.bugDemo || {}), analytes: finalIds },
+              slideKnowledge: window.GeminiService.formatMarkdownToHtml(parsed.slideKnowledge || ''),
+              extraKnowledge: window.GeminiService.formatMarkdownToHtml(parsed.extraKnowledge || '')
+            }, runMode);
+            el('parseFeedbackText').textContent = `✅ Gemini (${modelUsed}) đã đồng bộ thành công!`;
+            return;
+          } catch (err) {
+            el('parseFeedbackText').textContent = `⚠️ ${err.message} — Đã đồng bộ bằng chế độ Offline!`;
+          }
+        }
+        syncOfflineExercise(rawText || 'Bài tập tải lên', runMode);
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        initThemeAndApiUI();
+        ['gc', 'hplc', 'ic'].forEach(m => el(`tab_${m}`).addEventListener('click', () => { switchTab(m); resetChatGreeting(); }));
+        el('toggleUploadBtn').addEventListener('click', () => { const h = el('uploadBody').classList.toggle('hidden'); el('toggleUploadBtn').textContent = h ? 'Mở khung tải bài ▼' : 'Thu gọn ▲'; });
+        document.querySelectorAll('[data-sample-ex]').forEach(btn => btn.addEventListener('click', () => { const k = btn.getAttribute('data-sample-ex'); el('exerciseTextarea').value = window.SAMPLE_EXERCISES[k]; handleSyncUploadedExercise('practice'); }));
+        el('exerciseFileInput').addEventListener('change', e => {
+          const file = e.target.files?.[0]; if (!file) return;
+          const reader = new FileReader();
+          if (file.type.startsWith('image/')) {
+            reader.onload = ev => { const d = String(ev.target.result || ''); state.uploadedImage = { base64: d.split(',')[1] || '', mimeType: file.type, dataUrl: d, fileName: file.name }; el('uploadedImageEl').src = d; el('uploadedImageWrap').classList.remove('hidden'); el('uploaderSplit').classList.add('has-image'); };
+            reader.readAsDataURL(file);
+          } else {
+            reader.onload = ev => { el('exerciseTextarea').value = String(ev.target.result || ''); handleSyncUploadedExercise('practice'); };
+            reader.readAsText(file, 'utf-8');
+          }
+          e.target.value = '';
+        });
+        el('closeImgPreviewBtn').addEventListener('click', () => { state.uploadedImage = null; el('uploadedImageWrap').classList.add('hidden'); el('uploaderSplit').classList.remove('has-image'); });
+        el('syncPracticeBtn').addEventListener('click', () => handleSyncUploadedExercise('practice'));
+        el('syncSolveBtn').addEventListener('click', () => handleSyncUploadedExercise('solution'));
+        el('missionSelect').addEventListener('change', () => { const m = window.LAB_DB[state.tab].missions.find(x => x.id === el('missionSelect').value); if (m) loadMissionPreset(m, 'solution', true); });
+        el('applySolutionBtn').addEventListener('click', () => { if (state.activeMission) loadMissionPreset(state.activeMission, 'solution', true); });
+        el('injectBugBtn').addEventListener('click', () => { if (state.activeMission) loadMissionPreset(state.activeMission, 'bugDemo', true); });
+        el('clearAnalytesBtn').addEventListener('click', () => { state.selectedAnalytes.clear(); renderAnalyteCheckboxes(); evaluateAndDraw(false); });
+        el('runBtn').addEventListener('click', () => evaluateAndDraw(true));
+        ['solventSelect', 'columnSelect', 'colLengthSelect', 'mobilePhaseSelect', 'gcTempModeSelect', 'loadSelect', 'detectorSelect'].forEach(id => el(id).addEventListener('change', () => { updateDynamicControlLabels(); evaluateAndDraw(false); }));
+        ['slider1', 'slider2'].forEach(id => el(id).addEventListener('input', () => { updateDynamicControlLabels(); evaluateAndDraw(false); }));
+        el('tutorForm').addEventListener('submit', e => { e.preventDefault(); const v = el('tutorInput').value.trim(); if (!v) return; el('tutorInput').value = ''; handleAskQuestion(v); });
+        el('clearChatBtn').addEventListener('click', resetChatGreeting);
+        new ResizeObserver(() => { if (state.lastResult) drawChromatogram(state.lastResult); }).observe(el('chromCanvas'));
+
+        switchTab('gc');
+        resetChatGreeting();
+      });
+    })();
+  </script>
+</body>
+</html>
