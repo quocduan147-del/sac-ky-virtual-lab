@@ -1,565 +1,1629 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="dark">
+<html lang="vi" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SacKy Virtual Lab — Phòng Thí Nghiệm Sắc Ký Ảo (GC • HPLC • IC) Tích Hợp Gemini AI</title>
-  <meta name="description" content="Phần mềm mô phỏng thực hành Sắc ký khí (GC), Sắc ký lỏng (HPLC) và Sắc ký trao đổi ion (IC) tích hợp trực tiếp Google Gemini AI đọc đề ngoài chương trình và trợ giảng thời gian thực." />
+  <title>SacKy Studio — Phòng Lab Sắc Ký Trực Quan &amp; AI Gemini Tích Hợp Sẵn</title>
+  <meta name="description" content="Phần mềm mô phỏng trực quan dòng chảy máy Sắc ký khí (GC), Sắc ký lỏng (HPLC) và Sắc ký ion (IC) tích hợp trợ giảng Google Gemini AI trên cùng một màn hình." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-page: #f6f7f9;
+      --bg-app: #f5f6fa;
       --bg-surface: #ffffff;
-      --bg-subtle: #eff2f6;
-      --bg-input: #ffffff;
-      --border-subtle: #dde3ec;
-      --border-strong: #c3cddb;
-      --text-primary: #141b26;
-      --text-secondary: #4a5568;
-      --text-muted: #6b778c;
-      --accent: #0f62fe;
-      --accent-hover: #004ce6;
+      --bg-subtle: #f0f2f7;
+      --bg-hover: #e7ebf3;
+      --bg-elevated: rgba(255, 255, 255, 0.88);
+      --border-subtle: rgba(15, 23, 42, 0.065);
+      --border-strong: rgba(15, 23, 42, 0.13);
+      --text-primary: #18181b;
+      --text-secondary: #4b5563;
+      --text-muted: #788296;
+      --accent: #0071e3;
+      --accent-hover: #0062c4;
       --accent-fg: #ffffff;
-      --accent-soft: rgba(15, 98, 254, 0.09);
-      --status-ok: #0d8a59;
-      --status-ok-bg: rgba(13, 138, 89, 0.11);
-      --status-warn: #b76e00;
-      --status-warn-bg: rgba(183, 110, 0, 0.12);
-      --status-err: #c92a2a;
-      --status-err-bg: rgba(201, 42, 42, 0.11);
-      --chart-1: #0f62fe;
-      --chart-2: #d97706;
-      --chart-3: #0d8a59;
-      --chart-4: #be185d;
-      --chart-5: #0891b2;
+      --accent-soft: rgba(0, 113, 227, 0.09);
+      --status-ok: #15803d;
+      --status-ok-bg: rgba(21, 128, 61, 0.09);
+      --status-warn: #b45309;
+      --status-warn-bg: rgba(180, 83, 9, 0.10);
+      --status-err: #dc2626;
+      --status-err-bg: rgba(220, 38, 38, 0.09);
+      --chart-1: #0071e3;
+      --chart-2: #ea580c;
+      --chart-3: #0d9488;
+      --chart-4: #db2777;
+      --chart-5: #0284c7;
       --chart-6: #65a30d;
-      --radius-sm: 6px;
+      --radius-xl: 18px;
+      --radius-lg: 14px;
       --radius-md: 10px;
-      --radius-lg: 12px;
-      --shadow-card: 0 1px 3px rgba(16, 24, 40, 0.05), 0 1px 2px rgba(16, 24, 40, 0.03);
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px -4px rgba(15, 23, 42, 0.045);
+      --shadow-seg: 0 1px 4px rgba(15, 23, 42, 0.08), 0 0 1px rgba(15, 23, 42, 0.06);
+      --shadow-modal: 0 24px 60px -12px rgba(15, 23, 42, 0.22), 0 2px 10px rgba(15, 23, 42, 0.06);
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
     [data-theme="dark"] {
-      --bg-page: #0e131b;
-      --bg-surface: #161d29;
-      --bg-subtle: #1e2736;
-      --bg-input: #111722;
-      --border-subtle: #283347;
-      --border-strong: #384761;
-      --text-primary: #edf2f7;
-      --text-secondary: #b4c0d3;
-      --text-muted: #8494ad;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
+      --bg-app: #121418;
+      --bg-surface: #1b1e24;
+      --bg-subtle: #242933;
+      --bg-hover: #2d3340;
+      --bg-elevated: rgba(27, 30, 36, 0.9);
+      --border-subtle: rgba(255, 255, 255, 0.075);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --text-primary: #f3f4f6;
+      --text-secondary: #cbd5e1;
+      --text-muted: #8b96a9;
+      --accent: #2997ff;
+      --accent-hover: #147ce5;
       --accent-fg: #ffffff;
-      --accent-soft: rgba(59, 130, 246, 0.15);
+      --accent-soft: rgba(41, 151, 255, 0.14);
       --status-ok: #34d399;
-      --status-ok-bg: rgba(52, 211, 153, 0.14);
+      --status-ok-bg: rgba(52, 211, 153, 0.13);
       --status-warn: #fbbf24;
       --status-warn-bg: rgba(251, 191, 36, 0.14);
       --status-err: #f87171;
       --status-err-bg: rgba(248, 113, 113, 0.14);
-      --chart-1: #60a5fa;
-      --chart-2: #fbbf24;
-      --chart-3: #34d399;
+      --chart-1: #38bdf8;
+      --chart-2: #fb923c;
+      --chart-3: #2dd4bf;
       --chart-4: #f472b6;
-      --chart-5: #22d3ee;
+      --chart-5: #60a5fa;
       --chart-6: #a3e635;
-      --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.28);
+      --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.25);
+      --shadow-seg: 0 2px 6px rgba(0, 0, 0, 0.35);
+      --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0;
-      background-color: var(--bg-page);
+      background: var(--bg-app);
       color: var(--text-primary);
       font-family: var(--font-sans);
-      font-size: 14px;
-      line-height: 1.55;
+      font-size: 13.5px;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
-    .app-container {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 16px 16px 40px;
+    /* Zero-scroll studio shell on desktop */
+    .studio-shell {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      padding: 12px 14px;
+      gap: 12px;
+      max-width: 1720px;
+      margin: 0 auto;
     }
-    @media (min-width: 768px) { .app-container { padding: 22px 24px 48px; } }
+    @media (min-width: 1120px) {
+      html, body { height: 100vh; overflow: hidden; }
+      .studio-shell { height: 100vh; overflow: hidden; }
+    }
 
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(120, 130, 150, 0.25); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(120, 130, 150, 0.45); }
+
+    .mono { font-family: var(--font-mono); }
+    .hidden { display: none !important; }
+
+    /* Top Navigation Bar (Apple / Notion clean floating header) */
     .topbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 7px 14px;
+      box-shadow: var(--shadow-card);
+      flex-shrink: 0;
     }
-    .brand-title { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em; }
-    .brand-subtitle { margin: 2px 0 0; font-size: 0.82rem; color: var(--text-muted); }
-    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .brand-icon {
+      width: 30px; height: 30px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
 
-    .mode-tabs {
-      display: inline-flex; background: var(--bg-surface); border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md); padding: 4px; gap: 4px; overflow-x: auto; max-width: 100%;
+    /* Apple Segmented Control */
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 11px;
+      gap: 2px;
     }
-    .mode-tab {
-      border: none; background: transparent; color: var(--text-secondary); font-family: inherit;
-      font-size: 0.82rem; font-weight: 600; padding: 7px 13px; border-radius: var(--radius-sm);
-      cursor: pointer; white-space: nowrap; transition: background-color 0.15s ease, color 0.15s ease;
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
-    .mode-tab:hover { color: var(--text-primary); background: var(--bg-subtle); }
-    .mode-tab.active { background: var(--accent); color: var(--accent-fg); }
+    .seg-btn:hover { color: var(--text-primary); }
+    .seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-seg);
+    }
 
-    .card {
-      background: var(--bg-surface); border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow-card);
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
     }
-    .card-header {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 8px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border-subtle);
-    }
-    .card-title { margin: 0; font-size: 0.95rem; font-weight: 650; }
 
+    /* Soft Buttons & Pills */
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      font-family: inherit; font-size: 0.8rem; font-weight: 600; padding: 7px 13px;
-      border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);
-      background: var(--bg-subtle); color: var(--text-primary); cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      appearance: none;
+      border: 1px solid transparent;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
       text-decoration: none;
+      white-space: nowrap;
     }
-    .btn:hover:not(:disabled) { border-color: var(--border-strong); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
-    .btn-warn { background: var(--status-warn-bg); border-color: transparent; color: var(--status-warn); }
-    .btn-ghost { background: transparent; border-color: var(--border-subtle); color: var(--text-secondary); }
-    .btn-sm { padding: 4px 10px; font-size: 0.76rem; }
+    .btn:hover { background: var(--bg-hover); }
+    .btn:active { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      box-shadow: 0 2px 8px rgba(0, 113, 227, 0.22);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-soft-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .btn-soft-accent:hover { filter: brightness(0.96); }
+    .btn-warn {
+      background: var(--status-warn-bg);
+      color: var(--status-warn);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+    }
+    .btn-ghost:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .btn-sm { padding: 4px 9px; font-size: 0.74rem; border-radius: 8px; }
 
     .pill {
-      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
-      font-size: 0.75rem; font-weight: 600; background: var(--bg-subtle);
-      color: var(--text-secondary); border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
     }
-    .pill-ok { background: var(--status-ok-bg); color: var(--status-ok); border-color: transparent; }
-    .pill-warn { background: var(--status-warn-bg); color: var(--status-warn); border-color: transparent; }
-    .pill-err { background: var(--status-err-bg); color: var(--status-err); border-color: transparent; }
+    .pill-ok { background: var(--status-ok-bg); color: var(--status-ok); }
+    .pill-warn { background: var(--status-warn-bg); color: var(--status-warn); }
+    .pill-err { background: var(--status-err-bg); color: var(--status-err); }
 
-    .api-drawer {
-      background: var(--bg-subtle); border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md); padding: 14px 16px;
+    /* Main 3-Column Studio Grid */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
     }
-    .api-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
-    @media (min-width: 768px) { .api-grid { grid-template-columns: 1.5fr 1fr auto; align-items: end; } }
+    @media (min-width: 1120px) {
+      .studio-grid {
+        grid-template-columns: 336px minmax(0, 1fr) 356px;
+      }
+    }
 
-    .field-label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 5px; }
-    .field-hint { font-size: 0.76rem; color: var(--text-muted); margin: 2px 0 6px; }
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Left Panel (Controls / Exercise Upload / SOP) */
+    .left-panel-head {
+      padding: 10px 12px 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+    .left-panel-head .segmented { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+    .left-panel-head .seg-btn { justify-content: center; padding: 6px 4px; font-size: 0.76rem; }
+
+    .left-pane {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .left-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      flex-shrink: 0;
+    }
+    .run-cta {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      border-radius: 12px;
+    }
+
+    /* Soft Control Blocks */
+    .step-block {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-lg);
+      padding: 10px 11px;
+      border: 1.5px solid transparent;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+    .step-block.pulse-focus {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .step-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px; height: 18px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.68rem;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
     .input, .select, .textarea {
-      width: 100%; font-family: inherit; font-size: 0.82rem; color: var(--text-primary);
-      background: var(--bg-input); border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm); padding: 7px 10px;
+      width: 100%;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 0.79rem;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
-    .textarea { resize: vertical; min-height: 76px; line-height: 1.5; }
-    .range-slider { width: 100%; accent-color: var(--accent); cursor: pointer; }
-
-    .uploader-split { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 768px) { .uploader-split.has-image { grid-template-columns: 260px 1fr; } }
-    .img-preview-box {
-      background: var(--bg-subtle); border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm); padding: 8px; text-align: center;
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
-    .img-preview-box img { max-width: 100%; max-height: 175px; object-fit: contain; border-radius: 4px; }
-
-    .workspace-grid { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
-    @media (min-width: 1024px) { .workspace-grid { grid-template-columns: 420px 1fr; } }
-    .control-group { padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--border-subtle); }
+    .textarea { min-height: 86px; resize: vertical; line-height: 1.45; }
 
     .analyte-grid {
-      display: grid; grid-template-columns: 1fr; gap: 6px;
-      max-height: 250px; overflow-y: auto; padding-right: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 162px;
+      overflow-y: auto;
+      padding-right: 2px;
     }
-    @media (min-width: 480px) { .analyte-grid { grid-template-columns: 1fr 1fr; } }
     .analyte-item {
-      display: flex; align-items: flex-start; gap: 7px; padding: 7px 8px;
-      border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);
-      background: var(--bg-input); cursor: pointer; font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      background: var(--bg-surface);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+      font-size: 0.77rem;
     }
-    .analyte-item:hover { border-color: var(--border-strong); }
-    .analyte-item input[type="checkbox"] { margin-top: 2px; accent-color: var(--accent); }
-    .analyte-name { display: block; font-weight: 600; line-height: 1.3; }
+    .analyte-item:hover { background: var(--bg-hover); }
+    .analyte-item input { accent-color: var(--accent); cursor: pointer; margin: 0; }
+    .analyte-meta { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+    .analyte-name { font-weight: 600; color: var(--text-primary); }
     .analyte-name.trap { color: var(--status-warn); }
-    .analyte-tag { display: block; font-size: 0.72rem; color: var(--text-muted); margin-top: 1px; }
+    .analyte-tag { font-size: 0.69rem; color: var(--text-muted); }
 
+    .range-slider {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 4px 0 0;
+    }
+    .sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 7px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    /* Center Column: Instrument Schematic + Chromatogram Stage */
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    /* Visual Chromatography Machine Card */
+    .machine-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      padding: 10px 14px 12px;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .machine-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .machine-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .machine-hint {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+    }
+
+    .flow-bench {
+      display: grid;
+      grid-template-columns: 1fr 14px 1fr 14px 1.38fr 14px 0.92fr;
+      align-items: stretch;
+      gap: 0;
+    }
+    @media (max-width: 760px) {
+      .flow-bench { grid-template-columns: 1fr; gap: 6px; }
+      .flow-pipe { display: none; }
+    }
+
+    .module-node {
+      background: var(--bg-subtle);
+      border: 1.5px solid transparent;
+      border-radius: 13px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease;
+      position: relative;
+      min-width: 0;
+    }
+    .module-node:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .module-node.has-err {
+      border-color: rgba(220, 38, 38, 0.45);
+      background: var(--status-err-bg);
+    }
+    .module-node.has-warn {
+      border-color: rgba(180, 83, 9, 0.4);
+      background: var(--status-warn-bg);
+    }
+    .mod-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .mod-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mod-step-tag {
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      padding: 1px 6px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+    .mod-val {
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mod-alert {
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--status-err);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .module-node.has-warn .mod-alert { color: var(--status-warn); }
+
+    /* Animated Column Separation Tube inside Module 3 */
+    .column-tube-wrap {
+      position: relative;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      padding: 0 6px;
+    }
+    .column-packing {
+      position: absolute;
+      inset: 0;
+      opacity: 0.16;
+      background-image: radial-gradient(var(--text-muted) 1px, transparent 1px);
+      background-size: 6px 6px;
+    }
+    .column-band {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      border-radius: 99px;
+      opacity: 0.88;
+      transition: left 0.08s linear, width 0.15s ease;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Animated Flow Pipes between Modules */
+    .flow-pipe {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .pipe-line {
+      width: 100%;
+      height: 3px;
+      background: var(--border-strong);
+      position: relative;
+      overflow: hidden;
+      border-radius: 99px;
+    }
+    .pipe-line::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 10px;
+      background: var(--accent);
+      border-radius: 99px;
+      animation: flowPulse 1.15s infinite linear;
+    }
+    @keyframes flowPulse {
+      0% { left: -10px; opacity: 0.3; }
+      50% { opacity: 1; }
+      100% { left: 100%; opacity: 0.3; }
+    }
+
+    /* Signal Bridge Conduit connecting Detector straight down into Chromatogram */
+    .signal-conduit {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 44px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+    .conduit-wire {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.67rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0 10px;
+      height: 14px;
+      border-left: 2px dashed var(--accent);
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* Chromatogram + Sub-tabs Card */
+    .chrom-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chrom-head {
+      padding: 10px 14px 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .chrom-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chrom-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 14px 12px;
+      overflow-y: auto;
+    }
+
+    .canvas-stage {
+      flex: 1;
+      min-height: 220px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-lg);
+      padding: 6px 8px 4px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    #chromCanvas {
+      width: 100%;
+      flex: 1;
+      min-height: 205px;
+      display: block;
+      cursor: crosshair;
+    }
+    .canvas-tooltip {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: var(--bg-elevated);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.72rem;
+      pointer-events: none;
+      box-shadow: var(--shadow-seg);
+    }
+
+    .legend-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      flex-shrink: 0;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--bg-subtle);
+      font-size: 0.73rem;
+    }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Inline Quick Diagnostic Strip right under Chromatogram */
+    .inline-diag-bar {
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.77rem;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .inline-diag-bar.ok { background: var(--status-ok-bg); color: var(--status-ok); }
+    .inline-diag-bar.warn { background: var(--status-warn-bg); color: var(--status-warn); }
+    .inline-diag-bar.err { background: var(--status-err-bg); color: var(--status-err); }
+
+    /* Diagnostics & Knowledge Cards inside Sub-tab 2 */
+    .diag-stack { display: flex; flex-direction: column; gap: 10px; }
+    .sync-coach-card {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      border: 1px solid var(--border-subtle);
+    }
+    .sync-coach-card ul { margin: 6px 0 8px; padding-left: 18px; }
+    .knowledge-split {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (min-width: 720px) { .knowledge-split { grid-template-columns: 1fr 1fr; } }
+    .knowledge-box {
+      background: var(--bg-surface);
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      font-size: 0.77rem;
+    }
+    .diag-card {
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--bg-subtle);
+      font-size: 0.78rem;
+    }
+    .diag-card.err { background: var(--status-err-bg); }
+    .diag-card.warn { background: var(--status-warn-bg); }
+    .diag-card.ok { background: var(--status-ok-bg); }
+
+    /* Metrics Table inside Sub-tab 3 */
+    .table-wrap { overflow-x: auto; }
+    .metrics-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    .metrics-table th, .metrics-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: left;
+    }
+    .metrics-table th {
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* SOP & Upload helper boxes */
     .sop-box {
-      background: var(--bg-subtle); border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.81rem;
+      background: var(--bg-subtle);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.78rem;
+      line-height: 1.55;
     }
     .quant-box {
-      margin-top: 8px; background: var(--accent-soft); border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm); padding: 10px 12px; font-family: var(--font-mono); font-size: 0.78rem;
+      background: var(--accent-soft);
+      color: var(--text-primary);
+      padding: 9px 11px;
+      border-radius: var(--radius-md);
+      font-size: 0.77rem;
+    }
+    .img-preview-box {
+      background: var(--bg-subtle);
+      padding: 8px;
+      border-radius: var(--radius-md);
+    }
+    .img-preview-box img {
+      width: 100%;
+      max-height: 150px;
+      object-fit: contain;
+      border-radius: 6px;
+      display: block;
+    }
+    .sample-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    /* Right Panel: Pinned Notion / Apple AI Teacher Chat */
+    .chat-head {
+      padding: 11px 14px 9px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .chat-head-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chat-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 1px;
     }
 
-    .canvas-wrap { width: 100%; overflow-x: auto; }
-    #chromCanvas { width: 100%; height: 280px; display: block; }
-    .legend-strip {
-      display: flex; flex-wrap: wrap; gap: 12px; padding-top: 10px; margin-top: 8px;
-      border-top: 1px solid var(--border-subtle); font-size: 0.78rem;
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 8px 12px 7px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
     }
-    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
-    .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-
-    .table-wrap { width: 100%; overflow-x: auto; }
-    .metrics-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left; }
-    .metrics-table th { padding: 8px; color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
-    .metrics-table td { padding: 8px; border-bottom: 1px solid var(--border-subtle); }
-    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-
-    .diag-stack { display: flex; flex-direction: column; gap: 10px; }
-    .diag-card {
-      background: var(--bg-subtle); border: 1px solid var(--border-subtle);
-      border-left-width: 4px; border-radius: var(--radius-sm); padding: 11px 13px; font-size: 0.82rem;
-    }
-    .diag-card.ok { border-left-color: var(--status-ok); }
-    .diag-card.warn { border-left-color: var(--status-warn); }
-    .diag-card.err { border-left-color: var(--status-err); }
-
-    .sync-coach-card {
-      background: var(--bg-subtle); border: 1.5px solid var(--border-strong);
-      border-radius: var(--radius-md); padding: 13px 15px; font-size: 0.82rem;
-    }
-    .knowledge-split {
-      display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px;
-      padding-top: 10px; border-top: 1px solid var(--border-subtle);
-    }
-    @media (min-width: 768px) { .knowledge-split { grid-template-columns: 1fr 1fr; } }
-    .knowledge-box { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px 12px; }
-
-    .chat-section { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
-    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
     .chip-btn {
-      font-family: inherit; font-size: 0.76rem; background: var(--bg-subtle); color: var(--text-primary);
-      border: 1px solid var(--border-subtle); border-radius: 999px; padding: 5px 11px; cursor: pointer;
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
     }
-    .chip-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .chip-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+    }
 
     .chat-thread {
-      background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
-      padding: 12px; max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+      flex: 1;
+      min-height: 220px;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     .msg-row { display: flex; }
     .msg-row.user { justify-content: flex-end; }
     .msg-row.ai { justify-content: flex-start; }
-    .msg-bubble { max-width: 92%; padding: 10px 13px; border-radius: var(--radius-md); font-size: 0.83rem; line-height: 1.55; }
-    .msg-row.user .msg-bubble { background: var(--accent); color: var(--accent-fg); max-width: 82%; }
-    .msg-row.ai .msg-bubble { background: var(--bg-surface); border: 1px solid var(--border-subtle); }
+    .msg-bubble {
+      max-width: 91%;
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 0.79rem;
+      line-height: 1.52;
+    }
+    .msg-row.user .msg-bubble {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-bottom-right-radius: 4px;
+    }
+    .msg-row.ai .msg-bubble {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-bottom-left-radius: 4px;
+    }
     .msg-bubble p { margin: 0 0 6px; }
     .msg-bubble p:last-child { margin-bottom: 0; }
-    .msg-bubble ul, .msg-bubble ol { margin: 4px 0 8px; padding-left: 20px; }
-    .msg-bubble code { font-family: var(--font-mono); font-size: 0.78rem; background: var(--bg-subtle); padding: 1px 5px; border-radius: 4px; }
+    .msg-bubble ul, .msg-bubble ol { margin: 4px 0 8px; padding-left: 18px; }
+    .msg-bubble code {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      background: var(--bg-surface);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
 
-    .chat-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-    @media (min-width: 640px) { .chat-form { flex-direction: row; } }
-    .hidden { display: none !important; }
+    .chat-composer {
+      padding: 9px 11px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      flex-shrink: 0;
+    }
+    .chat-composer .input {
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      border-color: transparent;
+      padding: 8px 13px;
+    }
+    .chat-composer .input:focus {
+      background: var(--bg-surface);
+      border-color: var(--accent);
+    }
+    .send-circle-btn {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .send-circle-btn:hover { background: var(--accent-hover); }
+    .send-circle-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Apple-style Floating Modal for Gemini API Settings */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      box-shadow: var(--shadow-modal);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
     .flex-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+    .field-hint { font-size: 0.73rem; color: var(--text-muted); margin: 0; line-height: 1.45; }
+    .field-label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+
+    /* Auth Gate & Admin Monitor Styles */
+    .auth-gate-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: radial-gradient(circle at top right, rgba(0, 113, 227, 0.10), transparent 45%), var(--bg-app);
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 840px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      box-shadow: var(--shadow-modal);
+      display: grid;
+      grid-template-columns: 1fr;
+      overflow: hidden;
+    }
+    @media (min-width: 780px) {
+      .auth-card { grid-template-columns: 1.12fr 1fr; }
+    }
+    .auth-guide-side {
+      background: var(--bg-subtle);
+      padding: 26px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    @media (min-width: 780px) {
+      .auth-guide-side { border-bottom: none; border-right: 1px solid var(--border-subtle); }
+    }
+    .auth-form-side {
+      padding: 26px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13px;
+    }
+    .guide-step-card {
+      background: var(--bg-surface);
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      line-height: 1.48;
+    }
+    .google-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .google-btn:hover { background: var(--bg-subtle); }
+    .divider-or {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+    }
+    .divider-or::before, .divider-or::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px 3px 4px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .user-avatar {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      object-fit: cover;
+    }
+    .modal-wide { max-width: 720px; max-height: 88vh; overflow-y: auto; }
+    .visitor-row-blocked { opacity: 0.55; }
+
   </style>
 </head>
 <body>
-  <div class="app-container">
+  <div class="studio-shell">
 
+    <!-- SLIM FLOATING HEADER -->
     <header class="topbar">
-      <div>
-        <h1 class="brand-title">SacKy Virtual Lab (GC • HPLC • IC)</h1>
-        <p class="brand-subtitle">
-          Mô phỏng thực hành Sắc ký đồng bộ đề bài &amp; Trợ giảng AI Gemini trực tiếp ngay dưới giản đồ
-        </p>
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">🧪</div>
+          <h1 class="brand-title">SacKy Studio</h1>
+        </div>
+
+        <nav class="segmented" role="tablist" aria-label="Chọn hệ thống máy sắc ký">
+          <button id="tab_gc" type="button" class="seg-btn active">Sắc ký khí (GC)</button>
+          <button id="tab_hplc" type="button" class="seg-btn">Sắc ký lỏng (HPLC)</button>
+          <button id="tab_ic" type="button" class="seg-btn">Sắc ký ion (IC)</button>
+        </nav>
+
+        <span id="syncStatusPill" class="pill">📌 Bài mặc định</span>
       </div>
 
-      <div class="topbar-actions">
-        <span id="aiStatusPill" class="pill pill-warn">🟡 Chưa gắn Key (Offline)</span>
-        <span id="quotaCounterPill" class="pill mono">Hôm nay: 0 lượt | ~0 tokens</span>
-        <button id="apiDrawerToggleBtn" type="button" class="btn btn-primary">
-          🔑 Cài đặt AI Gemini
+      <div class="topbar-right">
+        <button id="openGuideBtn" type="button" class="btn btn-sm">
+          📖 Hướng dẫn dùng
         </button>
-        <button id="themeToggleBtn" type="button" class="btn btn-ghost">
-          ☀️ Giao diện Sáng
+        <button id="quickOpenUploadBtn" type="button" class="btn btn-soft-accent btn-sm">
+          📥 Tải đề bài
         </button>
+        <span id="aiStatusPill" class="pill pill-ok">🟢 AI Sẵn sàng</span>
+        <span id="quotaCounterPill" class="pill mono" hidden>0 lượt</span>
+        <button id="openAdminBtn" type="button" class="btn btn-warn btn-sm hidden">
+          👑 Giám sát (<span id="visitorCountSpan">0</span>)
+        </button>
+        <button id="apiDrawerToggleBtn" type="button" class="btn btn-ghost btn-sm" title="Đổi mã AI riêng nếu muốn">
+          🔑 AI
+        </button>
+        <button id="themeToggleBtn" type="button" class="btn btn-ghost btn-sm" title="Đổi giao diện Sáng / Tối">
+          🌙
+        </button>
+        <span id="currentUserChip" class="user-chip hidden">
+          <span id="currentUserAvatar" class="user-avatar">U</span>
+          <span id="currentUserName">Khách</span>
+          <button id="logoutBtn" type="button" class="btn btn-ghost btn-sm" style="padding:1px 5px;font-size:0.68rem;" title="Đăng xuất">Thoát</button>
+        </span>
       </div>
     </header>
 
-    <section id="apiDrawer" class="api-drawer hidden" aria-label="Cài đặt Gemini API Key">
-      <div class="flex-between">
-        <strong>🔑 Kết nối não AI Google Gemini (Lưu bảo mật trên trình duyệt riêng của bạn)</strong>
-        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="btn btn-sm">
-          Lấy API Key miễn phí trên Google AI Studio ↗
-        </a>
-      </div>
-      <p class="field-hint">
-        Mã API Key chỉ nằm trong <code>localStorage</code> trên máy của bạn, tuyệt đối không lưu lên GitHub. Lưu ý: nếu đang mở trong khung Xem Trước khóa mạng (CSP) của Antigravity, hãy tải file <code>.html</code> này về mở bằng Chrome trên máy bạn (hoặc mở qua link GitHub Pages) để gọi mạng Gemini API trực tiếp!
-      </p>
+    <!-- MAIN 3-COLUMN ZERO-SCROLL WORKSPACE -->
+    <main class="studio-grid">
 
-      <div class="api-grid">
-        <div>
-          <label for="apiKeyInput" class="field-label">Mã Gemini API Key (AIzaSy...)</label>
-          <input id="apiKeyInput" type="password" class="input mono" placeholder="Dán mã Gemini API Key của bạn vào đây..." autocomplete="off" />
+      <!-- COLUMN 1: LEFT STUDIO PANEL (CONTROLS / UPLOAD / SOP) -->
+      <aside class="panel" aria-label="Bảng điều khiển và đề bài">
+        <div class="left-panel-head">
+          <div class="segmented" role="tablist">
+            <button type="button" class="seg-btn active" data-left-tab="controls">🎛️ Vặn máy</button>
+            <button type="button" class="seg-btn" data-left-tab="upload">📥 Đề bài</button>
+            <button type="button" class="seg-btn" data-left-tab="sop">📋 Quy trình</button>
+          </div>
         </div>
 
-        <div>
-          <label for="modelSelect" class="field-label">Dòng Model Gemini</label>
-          <select id="modelSelect" class="select">
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Khuyên dùng - ~500 câu Free/ngày)</option>
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Tiết kiệm &amp; Ổn định)</option>
-            <option value="gemini-3.6-flash">gemini-3.6-flash (Suy luận sâu cho đề khó)</option>
-            <option value="custom">Tự nhập mã Model khác...</option>
-          </select>
-          <input id="customModelInput" type="text" class="input mono hidden" style="margin-top:6px;" placeholder="VD: gemini-3.8-flash" />
+        <!-- PANE 1: INSTRUMENT CONTROLS -->
+        <div id="leftPane_controls" class="left-pane">
+          <div class="flex-between">
+            <span id="setupTitle" style="font-size:0.8rem;font-weight:700;color:var(--text-secondary);">Cài đặt Máy Sắc Ký Khí (GC)</span>
+            <button id="quickSopJumpBtn" type="button" class="btn btn-ghost btn-sm">Xem gợi ý SOP →</button>
+          </div>
+
+          <div id="stepBlock_step1" class="step-block">
+            <div class="step-title">
+              <span><span class="step-num">1</span>Mẫu phân tích (Lọ mẫu)</span>
+              <button id="clearAnalytesBtn" type="button" class="btn btn-ghost btn-sm">Bỏ hết</button>
+            </div>
+            <div id="analyteList" class="analyte-grid"></div>
+          </div>
+
+          <div id="stepBlock_step2" class="step-block">
+            <label for="solventSelect" class="step-title" style="cursor:pointer;">
+              <span><span class="step-num">2</span>Dung môi hòa tan mẫu</span>
+            </label>
+            <select id="solventSelect" class="select"></select>
+          </div>
+
+          <div id="stepBlock_step3" class="step-block">
+            <label for="columnSelect" class="step-title" style="cursor:pointer;">
+              <span><span class="step-num">3</span>Cột tách (Pha tĩnh - SP)</span>
+            </label>
+            <select id="columnSelect" class="select"></select>
+            <div class="sub-row">
+              <span>Chiều dài cột (L):</span>
+              <select id="colLengthSelect" class="select" style="width:auto;"></select>
+            </div>
+          </div>
+
+          <div id="stepBlock_step4" class="step-block">
+            <label for="mobilePhaseSelect" class="step-title" style="cursor:pointer;">
+              <span><span class="step-num">4</span>Pha động (MP) &amp; Dòng chảy</span>
+            </label>
+            <select id="mobilePhaseSelect" class="select"></select>
+
+            <div id="gcTempModeWrap" class="sub-row">
+              <span>Chế độ lò GC:</span>
+              <select id="gcTempModeSelect" class="select" style="width:auto;">
+                <option value="iso">Đẳng nhiệt</option>
+                <option value="grad">Gradient nhiệt</option>
+              </select>
+            </div>
+
+            <div style="margin-top:8px;">
+              <div class="flex-between" style="font-size:0.75rem;">
+                <span id="slider1Label" style="color:var(--text-secondary);">Nhiệt độ lò:</span>
+                <strong id="slider1Val" class="mono">70 °C</strong>
+              </div>
+              <input id="slider1" type="range" min="50" max="310" step="5" value="70" class="range-slider" />
+            </div>
+
+            <div style="margin-top:6px;">
+              <div class="flex-between" style="font-size:0.75rem;">
+                <span id="slider2Label" style="color:var(--text-secondary);">Tốc độ dòng:</span>
+                <strong id="slider2Val" class="mono">26 cm/s</strong>
+              </div>
+              <input id="slider2" type="range" min="6" max="60" step="2" value="26" class="range-slider" />
+            </div>
+
+            <div class="sub-row">
+              <span>Lượng tiêm:</span>
+              <select id="loadSelect" class="select" style="width:auto;">
+                <option value="normal">Vừa chuẩn (Gauss)</option>
+                <option value="overload">Quá tải (Kéo đuôi)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="stepBlock_step5" class="step-block">
+            <label for="detectorSelect" class="step-title" style="cursor:pointer;">
+              <span><span class="step-num">5</span>Đầu dò phát hiện (Detector)</span>
+            </label>
+            <select id="detectorSelect" class="select"></select>
+          </div>
         </div>
 
-        <div style="display:flex;gap:6px;">
-          <button id="saveApiBtn" type="button" class="btn btn-primary">Lưu &amp; Kiểm tra Key</button>
-          <button id="clearApiBtn" type="button" class="btn btn-ghost">Xóa Key</button>
-        </div>
-      </div>
-      <div id="apiTestStatus" class="field-hint" style="margin-top:8px;margin-bottom:0;"></div>
-    </section>
+        <!-- PANE 2: UPLOAD & SYNC EXERCISE (No vertical page scroll!) -->
+        <div id="leftPane_upload" class="left-pane hidden">
+          <div>
+            <strong style="font-size:0.83rem;">📥 Tải Đề Bài &amp; Đồng Bộ Toàn Máy</strong>
+            <p class="field-hint" style="margin-top:3px;">
+              Tải ảnh đề thi (<code>.png, .jpg</code>) hoặc dán đề bất kỳ — chất phân tích, sơ đồ máy, sắc ký đồ và khung chat AI bên phải sẽ đồng bộ tức thì.
+            </p>
+          </div>
 
-    <nav class="flex-between" aria-label="Chọn hệ thống máy sắc ký">
-      <div class="mode-tabs" role="tablist">
-        <button id="tab_gc" type="button" class="mode-tab active">1. Sắc Ký Khí (GC)</button>
-        <button id="tab_hplc" type="button" class="mode-tab">2. Sắc Ký Lỏng (HPLC)</button>
-        <button id="tab_ic" type="button" class="mode-tab">3. Sắc Ký Trao Đổi Ion (IC)</button>
-      </div>
-      <span id="syncStatusPill" class="pill">Đang đồng bộ: Bài mặc định</span>
-    </nav>
-
-    <section class="card" aria-labelledby="uploadHeading">
-      <div class="card-header" style="margin-bottom:8px;">
-        <h2 id="uploadHeading" class="card-title">
-          📥 Khung Tải Bài Tập (Trong &amp; Ngoài Chương Trình) — Đồng Bộ Toàn Trang Web
-        </h2>
-        <button id="toggleUploadBtn" type="button" class="btn btn-sm btn-ghost">Thu gọn ▲</button>
-      </div>
-
-      <div id="uploadBody">
-        <p class="field-hint" style="margin-top:0;">
-          Tải <strong>ảnh chụp đề thi (<code>.png, .jpg</code>)</strong> hoặc <strong>dán bài tập bất kỳ</strong> — toàn bộ danh sách chất, quy trình vận hành (SOP), sắc ký đồ và khung chat AI bên dưới sẽ đồng bộ ngay lập tức!
-        </p>
-
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px;">
-          <label class="btn btn-sm" style="cursor:pointer;">
-            📁 Tải file chữ / Ảnh đề thi (.png, .jpg, .txt)
+          <label class="btn" style="cursor:pointer;width:100%;border:1px dashed var(--border-strong);background:var(--bg-subtle);">
+            📁 Chọn ảnh chụp đề thi / File (.png, .jpg, .txt)
             <input id="exerciseFileInput" type="file" accept=".txt,.md,.json,.csv,image/*" class="hidden" />
           </label>
-          <span class="field-hint" style="margin:0;">Nạp nhanh đề mẫu:</span>
-          <button type="button" data-sample-ex="exam_q4" class="btn btn-sm btn-ghost">📄 Đề thi Câu 4 (Tính R, n, h)</button>
-          <button type="button" data-sample-ex="exam_q5" class="btn btn-sm btn-ghost">📄 Đề thi Câu 5 (9 chất GC)</button>
-          <button type="button" data-sample-ex="ext_hplc_afl" class="btn btn-sm btn-ghost">📄 Ngoài CT: HPLC Aflatoxin &amp; Paraben</button>
-          <button type="button" data-sample-ex="ext_ic_water" class="btn btn-sm btn-ghost">📄 Mở rộng IC: 6 Anion nước thải</button>
-        </div>
 
-        <div id="uploaderSplit" class="uploader-split">
           <div id="uploadedImageWrap" class="img-preview-box hidden">
-            <div class="flex-between" style="margin-bottom:6px;font-size:0.76rem;">
-              <strong>Ảnh đề thi đính kèm:</strong>
+            <div class="flex-between" style="margin-bottom:5px;font-size:0.73rem;">
+              <strong>Ảnh đề đính kèm:</strong>
               <button id="closeImgPreviewBtn" type="button" class="btn btn-sm btn-ghost">✕ Bỏ ảnh</button>
             </div>
             <img id="uploadedImageEl" alt="Ảnh đề bài tải lên" />
           </div>
 
+          <div id="uploaderSplit">
+            <textarea id="exerciseTextarea" class="textarea" placeholder="Dán nội dung bài tập vào đây hoặc chọn nhanh một đề mẫu bên dưới..."></textarea>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button id="syncPracticeBtn" type="button" class="btn btn-primary" style="width:100%;">
+              ⚡ Đồng bộ để tôi tự vặn máy chạy thử
+            </button>
+            <button id="syncSolveBtn" type="button" class="btn" style="width:100%;">
+              ✅ Đồng bộ &amp; Điền sẵn cấu hình chuẩn
+            </button>
+            <span id="parseFeedbackText" class="field-hint"></span>
+          </div>
+
+          <div style="border-top:1px solid var(--border-subtle);padding-top:9px;">
+            <span class="field-label">Nạp nhanh đề mẫu trong &amp; ngoài chương trình:</span>
+            <div class="sample-pills">
+              <button type="button" data-sample-ex="exam_q4" class="btn btn-sm">📄 Câu 4 (Tính R, n, h)</button>
+              <button type="button" data-sample-ex="exam_q5" class="btn btn-sm">📄 Câu 5 (9 chất GC)</button>
+              <button type="button" data-sample-ex="ext_hplc_afl" class="btn btn-sm">📄 HPLC Aflatoxin</button>
+              <button type="button" data-sample-ex="ext_ic_water" class="btn btn-sm">📄 IC 6 Anion</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANE 3: SOP GUIDE & PRESETS -->
+        <div id="leftPane_sop" class="left-pane hidden">
           <div>
-            <textarea id="exerciseTextarea" class="textarea" placeholder="Dán đề bài bất kỳ (trong hoặc ngoài chương trình) hoặc tải ảnh đề thi ở nút trên rồi bấm Đồng Bộ..."></textarea>
-            <div class="flex-between" style="margin-top:8px;">
-              <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                <button id="syncPracticeBtn" type="button" class="btn btn-primary">
-                  ⚡ Đọc Đề &amp; Đồng Bộ Để Tôi Tự Vận Hành Chạy Thử
-                </button>
-                <button id="syncSolveBtn" type="button" class="btn">
-                  ✅ Đồng Bộ &amp; Chạy Luôn Cấu Hình Chuẩn
-                </button>
+            <label for="missionSelect" class="field-label">Chọn bài thực hành (SOP đang đồng bộ):</label>
+            <select id="missionSelect" class="select"></select>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button id="applySolutionBtn" type="button" class="btn btn-soft-accent btn-sm">✨ Điền cấu hình chuẩn</button>
+            <button id="injectBugBtn" type="button" class="btn btn-warn btn-sm">🧪 Thử chạy sai để học</button>
+          </div>
+
+          <div id="missionGuideBox" class="sop-box"></div>
+          <div id="quantMathBox" class="quant-box hidden"></div>
+        </div>
+
+        <div id="leftFooterRunWrap" class="left-footer">
+          <button id="runBtn" type="button" class="btn btn-primary run-cta">
+            ▶ Tiêm Mẫu &amp; Chạy Sắc Ký
+          </button>
+        </div>
+      </aside>
+
+      <!-- COLUMN 2: CENTER INTERACTIVE MACHINE FLOW + CHROMATOGRAM -->
+      <section class="center-stage" aria-label="Sơ đồ dòng chảy máy sắc ký và sắc ký đồ">
+
+        <!-- TOP: INTERACTIVE CHROMATOGRAPHY FLOW SCHEMATIC -->
+        <div class="machine-card">
+          <div class="machine-head">
+            <span class="machine-title">
+              <span>⚙️ Sơ Đồ Dòng Chảy Trực Quan:</span>
+              <strong id="flowSystemTitle" style="color:var(--text-primary);">Hệ thống Sắc ký khí (GC)</strong>
+            </span>
+            <span class="machine-hint">Bấm vào từng bộ phận trên máy để chỉnh nhanh thông số</span>
+          </div>
+
+          <div class="flow-bench">
+            <!-- Node 1: Pump / Carrier Gas -->
+            <div id="flowNode_mp" class="module-node" data-focus-step="step4" title="Bấm để chỉnh Pha động & tốc độ dòng">
+              <div class="mod-top">
+                <span id="flowMpTitle" class="mod-label">🫧 Bình Khí Mang</span>
+                <span class="mod-step-tag">Bước 4</span>
               </div>
-              <span id="parseFeedbackText" class="field-hint" style="margin:0;"></span>
+              <div id="flowMpVal" class="mod-val mono">Helium • 26 cm/s</div>
+              <div id="flowMpAlert" class="mod-alert hidden"></div>
+            </div>
+
+            <div class="flow-pipe" aria-hidden="true"><div class="pipe-line"></div></div>
+
+            <!-- Node 2: Sample Injector -->
+            <div id="flowNode_inj" class="module-node" data-focus-step="step1" title="Bấm để chỉnh Mẫu & Dung môi hòa tan">
+              <div class="mod-top">
+                <span id="flowInjTitle" class="mod-label">💉 Buồng Tiêm Mẫu</span>
+                <span class="mod-step-tag">Bước 1–2</span>
+              </div>
+              <div id="flowInjVal" class="mod-val">3 chất • Không DM</div>
+              <div id="flowInjAlert" class="mod-alert hidden"></div>
+            </div>
+
+            <div class="flow-pipe" aria-hidden="true"><div class="pipe-line"></div></div>
+
+            <!-- Node 3: Separation Column with Live Animated Bands -->
+            <div id="flowNode_col" class="module-node" data-focus-step="step3" title="Bấm để chỉnh Cột tách & Chiều dài cột">
+              <div class="mod-top">
+                <span id="flowColTitle" class="mod-label">🌀 Lò &amp; Cột Tách</span>
+                <span id="flowColTempBadge" class="mod-step-tag mono">70 °C • 30m</span>
+              </div>
+              <div id="columnTube" class="column-tube-wrap" title="Sự phân tách các dải chất bên trong cột">
+                <div class="column-packing"></div>
+                <div id="columnBandsLayer"></div>
+              </div>
+              <div id="flowColAlert" class="mod-alert hidden"></div>
+            </div>
+
+            <div class="flow-pipe" aria-hidden="true"><div class="pipe-line"></div></div>
+
+            <!-- Node 4: Detector -->
+            <div id="flowNode_det" class="module-node" data-focus-step="step5" title="Bấm để chỉnh Đầu dò phát hiện">
+              <div class="mod-top">
+                <span id="flowDetTitle" class="mod-label">📡 Đầu Dò FID</span>
+                <span class="mod-step-tag">Bước 5</span>
+              </div>
+              <div id="flowDetVal" class="mod-val">Ghi tín hiệu mV</div>
+              <div id="flowDetAlert" class="mod-alert hidden"></div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <section class="card" aria-label="Quy trình vận hành chuẩn SOP">
-      <div class="flex-between" style="margin-bottom:10px;">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;flex:1;">
-          <label for="missionSelect" style="font-size:0.78rem;font-weight:700;color:var(--text-muted);white-space:nowrap;">
-            QUY TRÌNH ĐANG ĐỒNG BỘ (SOP):
-          </label>
-          <select id="missionSelect" class="select" style="max-width:520px;"></select>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;">
-          <button id="applySolutionBtn" type="button" class="btn btn-sm">Điền cấu hình chuẩn</button>
-          <button id="injectBugBtn" type="button" class="btn btn-sm btn-warn">Thử chạy sai để xem hướng dẫn sửa</button>
-        </div>
-      </div>
-
-      <div id="missionGuideBox" class="sop-box"></div>
-      <div id="quantMathBox" class="quant-box hidden"></div>
-    </section>
-
-    <div class="workspace-grid">
-
-      <section class="card" aria-labelledby="setupTitle">
-        <div class="card-header">
-          <h2 id="setupTitle" class="card-title">Cài đặt Máy Sắc Ký Khí (GC)</h2>
-          <button id="runBtn" type="button" class="btn btn-primary">▶ Tiêm Mẫu &amp; Chạy</button>
+        <!-- LIVE SIGNAL CONDUIT CONNECTING DETECTOR -> CHROMATOGRAM -->
+        <div class="signal-conduit" aria-hidden="true">
+          <div class="conduit-wire">⚡ Truyền tín hiệu đầu dò xuống Sắc ký đồ ▼</div>
         </div>
 
-        <div>
-          <div class="flex-between">
-            <span class="field-label" style="margin:0;">Bước 1: Chọn các chất bỏ vào lọ mẫu</span>
-            <button id="clearAnalytesBtn" type="button" class="btn btn-sm btn-ghost">Bỏ chọn hết</button>
-          </div>
-          <p class="field-hint">Có sẵn cả chất đúng, chất bẫy và các chất mới do AI trích xuất từ đề tải lên.</p>
-          <div id="analyteList" class="analyte-grid"></div>
-        </div>
-
-        <div class="control-group">
-          <label for="solventSelect" class="field-label">Bước 2: Chọn dung môi hòa tan mẫu</label>
-          <select id="solventSelect" class="select"></select>
-        </div>
-
-        <div class="control-group">
-          <label for="columnSelect" class="field-label">Bước 3: Chọn Cột tách (Pha tĩnh - SP)</label>
-          <select id="columnSelect" class="select"></select>
-          <div class="flex-between" style="margin-top:8px;">
-            <span style="font-size:0.8rem;color:var(--text-secondary);">Chiều dài cột tách (L):</span>
-            <select id="colLengthSelect" class="select" style="width:auto;"></select>
-          </div>
-        </div>
-
-        <div class="control-group">
-          <label for="mobilePhaseSelect" class="field-label">Bước 4: Pha động (MP) &amp; Thông số chạy</label>
-          <select id="mobilePhaseSelect" class="select"></select>
-
-          <div id="gcTempModeWrap" class="flex-between" style="margin-top:8px;">
-            <span style="font-size:0.8rem;color:var(--text-secondary);">Chế độ nhiệt lò GC:</span>
-            <select id="gcTempModeSelect" class="select" style="width:auto;">
-              <option value="iso">Đẳng nhiệt (Isothermal)</option>
-              <option value="grad">Gradient nhiệt độ (Tăng dần)</option>
-            </select>
-          </div>
-
-          <div style="margin-top:10px;">
-            <div class="flex-between" style="font-size:0.8rem;">
-              <span id="slider1Label" style="color:var(--text-secondary);">Nhiệt độ lò cột:</span>
-              <strong id="slider1Val" class="mono">70 °C</strong>
+        <!-- BOTTOM: CHROMATOGRAM + SUB-VIEWS -->
+        <div class="chrom-card">
+          <div class="chrom-head">
+            <div class="chrom-head-left">
+              <span id="overallStatusBadge" class="pill pill-ok">Đang tính...</span>
+              <span id="deadTimeBadge" class="mono" style="font-size:0.74rem;color:var(--text-muted);"></span>
             </div>
-            <input id="slider1" type="range" min="50" max="310" step="5" value="70" class="range-slider" />
-          </div>
 
-          <div style="margin-top:8px;">
-            <div class="flex-between" style="font-size:0.8rem;">
-              <span id="slider2Label" style="color:var(--text-secondary);">Tốc độ dòng:</span>
-              <strong id="slider2Val" class="mono">26 cm/s</strong>
+            <div class="segmented" role="tablist" aria-label="Chế độ xem kết quả">
+              <button type="button" class="seg-btn active" data-center-view="chart">📈 Sắc ký đồ</button>
+              <button type="button" class="seg-btn" data-center-view="diag">
+                🩺 Giải thích &amp; Sửa lỗi <span id="diagCountBadge" class="mono" style="opacity:0.75;"></span>
+              </button>
+              <button type="button" class="seg-btn" data-center-view="table">📊 Bảng tR, R, n</button>
             </div>
-            <input id="slider2" type="range" min="6" max="60" step="2" value="26" class="range-slider" />
           </div>
 
-          <div class="flex-between" style="margin-top:8px;">
-            <span style="font-size:0.8rem;color:var(--text-secondary);">Lượng mẫu tiêm:</span>
-            <select id="loadSelect" class="select" style="width:auto;">
-              <option value="normal">Vừa chuẩn (Peak đối xứng)</option>
-              <option value="overload">Quá tải cột (Gây kéo đuôi Tailing)</option>
-            </select>
+          <!-- VIEW 1: LIVE CHROMATOGRAM -->
+          <div id="centerView_chart" class="chrom-body">
+            <div class="canvas-stage">
+              <canvas id="chromCanvas"></canvas>
+              <div id="canvasHoverBox" class="canvas-tooltip mono hidden"></div>
+            </div>
+
+            <div id="peakLegend" class="legend-strip"></div>
+
+            <div id="inlineDiagBar" class="inline-diag-bar ok"></div>
+          </div>
+
+          <!-- VIEW 2: FULL DIAGNOSTICS + SLIDE & EXTRA KNOWLEDGE -->
+          <div id="centerView_diag" class="chrom-body hidden">
+            <div id="diagnosticList" class="diag-stack"></div>
+          </div>
+
+          <!-- VIEW 3: PEAK METRICS TABLE -->
+          <div id="centerView_table" class="chrom-body hidden">
+            <div class="table-wrap">
+              <table class="metrics-table">
+                <thead>
+                  <tr>
+                    <th>Peak / Chất</th>
+                    <th class="mono">tR (phút)</th>
+                    <th class="mono">wb (phút)</th>
+                    <th class="mono">Hệ số k</th>
+                    <th class="mono">Số đĩa n</th>
+                    <th>Độ phân giải R (≥ 1.5)</th>
+                  </tr>
+                </thead>
+                <tbody id="metricsTableBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
 
-        <div class="control-group">
-          <label for="detectorSelect" class="field-label">Bước 5: Chọn Đầu dò phát hiện (Detector)</label>
-          <select id="detectorSelect" class="select"></select>
-        </div>
       </section>
 
-      <div style="display:flex;flex-direction:column;gap:16px;min-width:0;">
-
-        <section class="card" aria-label="Sắc ký đồ thu được">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">Sắc Ký Đồ Thu Được (Chromatogram)</h2>
-              <span style="font-size:0.76rem;color:var(--text-muted);">Cửa sổ quan sát: 0 – 15 phút (Tốn 0 token khi vặn nút chạy thử)</span>
-            </div>
-            <span id="overallStatusBadge" class="pill pill-ok">Đang tính...</span>
-          </div>
-
-          <div class="canvas-wrap">
-            <canvas id="chromCanvas"></canvas>
-          </div>
-
-          <div id="peakLegend" class="legend-strip"></div>
-        </section>
-
-        <section class="card" aria-label="Bảng thông số Peak và độ phân giải">
-          <div class="card-header">
-            <h3 class="card-title">Bảng Thông Số Peak &amp; Kiểm Tra Độ Phân Giải (R ≥ 1.5)</h3>
-            <span id="deadTimeBadge" class="mono" style="font-size:0.78rem;color:var(--text-muted);"></span>
-          </div>
-
-          <div class="table-wrap">
-            <table class="metrics-table">
-              <thead>
-                <tr>
-                  <th>Peak / Chất</th>
-                  <th class="mono">tR (phút)</th>
-                  <th class="mono">wb (phút)</th>
-                  <th class="mono">Hệ số k</th>
-                  <th class="mono">Số đĩa n</th>
-                  <th>Độ phân giải R (với peak trước)</th>
-                </tr>
-              </thead>
-              <tbody id="metricsTableBody"></tbody>
-            </table>
-          </div>
-        </section>
-
-      </div>
-    </div>
-
-    <section class="card" aria-labelledby="coachHeading">
-      <div class="card-header">
-        <h2 id="coachHeading" class="card-title">
-          Lời Giải Thích, Hướng Dẫn Chạy Lại &amp; Hỏi Đáp Trực Tiếp Cùng Gemini AI
-        </h2>
-        <span id="diagCountBadge" class="pill"></span>
-      </div>
-
-      <div id="diagnosticList" class="diag-stack"></div>
-
-      <div class="chat-section">
-        <div class="flex-between">
+      <!-- COLUMN 3: PINNED AI TUTOR CHAT (No vertical page scroll!) -->
+      <aside class="panel" aria-label="Trợ giảng AI Gemini trực tiếp">
+        <div class="chat-head">
           <div>
-            <h3 class="card-title">💬 Hỏi Đáp Tại Chỗ Với Thầy Giáo Gemini (Đọc trực tiếp sắc ký đồ đang chạy)</h3>
-            <p class="field-hint" style="margin-bottom:0;">
-              Hỏi bất kỳ câu hỏi trong hay ngoài chương trình (VD: <em>"Tại sao tăng cột lên 60m mà không giảm?"</em>, <em>"Đề ngoài chương trình vừa tải giải thích sao?"</em>).
-            </p>
+            <h2 class="chat-head-title">👨‍🏫 Trợ Giảng Gemini</h2>
+            <div class="chat-sub">Đang đọc trực tiếp sơ đồ máy &amp; sắc ký đồ</div>
           </div>
-          <button id="clearChatBtn" type="button" class="btn btn-sm btn-ghost">Làm mới hội thoại</button>
+          <button id="clearChatBtn" type="button" class="btn btn-ghost btn-sm">Làm mới</button>
         </div>
 
         <div id="tutorQuickChips" class="quick-chips"></div>
 
         <div id="tutorChatHistory" class="chat-thread"></div>
 
-        <form id="tutorForm" class="chat-form">
+        <form id="tutorForm" class="chat-composer">
           <input
             id="tutorInput"
             type="text"
             class="input"
             autocomplete="off"
-            placeholder="Nhập câu hỏi bất kỳ cho Thầy Giáo Gemini ngay tại đây..."
+            placeholder="Hỏi bất kỳ câu gì về giản đồ đang chạy..."
           />
-          <button id="sendChatBtn" type="submit" class="btn btn-primary" style="white-space:nowrap;">
-            Gửi câu hỏi cho Gemini
+          <button id="sendChatBtn" type="submit" class="send-circle-btn" title="Gửi câu hỏi">↑</button>
+        </form>
+      </aside>
+
+    </main>
+  </div>
+
+  <!-- FLOATING MODAL FOR GEMINI API SETTINGS -->
+  <div id="apiDrawer" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Cài đặt Gemini API Key">
+    <div class="modal-sheet">
+      <div class="flex-between">
+        <strong style="font-size:0.95rem;">🔑 Kết nối não AI Google Gemini</strong>
+        <button id="closeApiModalBtn" type="button" class="btn btn-ghost btn-sm">✕ Đóng</button>
+      </div>
+
+      <p class="field-hint">
+        Mã API Key chỉ lưu riêng tư trong trình duyệt trên máy của bạn (<code>localStorage</code>), tuyệt đối không đẩy lên GitHub.
+      </p>
+
+      <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="btn btn-soft-accent" style="width:100%;">
+        Lấy mã API Key miễn phí tại Google AI Studio ↗
+      </a>
+
+      <div>
+        <label for="apiKeyInput" class="field-label">Mã Gemini API Key (AIzaSy...)</label>
+        <input id="apiKeyInput" type="password" class="input mono" placeholder="Dán mã API Key vào đây..." autocomplete="off" />
+      </div>
+
+      <div>
+        <label for="modelSelect" class="field-label">Dòng Model Gemini</label>
+        <select id="modelSelect" class="select">
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Khuyên dùng - ~500 câu Free/ngày)</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Tiết kiệm &amp; Ổn định)</option>
+          <option value="gemini-3.6-flash">gemini-3.6-flash (Suy luận sâu cho đề khó)</option>
+          <option value="custom">Tự nhập mã Model khác...</option>
+        </select>
+        <input id="customModelInput" type="text" class="input mono hidden" style="margin-top:6px;" placeholder="VD: gemini-3.8-flash" />
+      </div>
+
+      <div class="flex-between">
+        <button id="clearApiBtn" type="button" class="btn btn-ghost">Xóa Key</button>
+        <button id="saveApiBtn" type="button" class="btn btn-primary">Lưu &amp; Kiểm tra kết nối</button>
+      </div>
+      <div id="apiTestStatus" class="field-hint"></div>
+    </div>
+  </div>
+
+
+  <!-- LOGIN GATE OVERLAY (Controls entry + records who visits + shows quick user guide) -->
+  <div id="authGateOverlay" class="auth-gate-backdrop">
+    <div class="auth-card">
+      <div class="auth-guide-side">
+        <div>
+          <div class="brand" style="margin-bottom:10px;">
+            <div class="brand-icon">🧪</div>
+            <span style="font-size:1.08rem;font-weight:700;">SacKy Studio (GC • HPLC • IC)</span>
+          </div>
+          <p class="field-hint" style="font-size:0.8rem;color:var(--text-secondary);">
+            Phòng thí nghiệm sắc ký trực quan tích hợp sẵn <strong>AI Gemini tự động</strong> — mở lên dùng ngay, không cần cài đặt API Key!
+          </p>
+
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+            <div class="guide-step-card">
+              <strong>1️⃣ Chọn hệ máy &amp; Tải bài tập:</strong> Chọn tab <code>GC</code>, <code>HPLC</code> hoặc <code>IC</code> trên đỉnh trang, hoặc bấm <strong>📥 Tải đề bài</strong> để dán bài / tải ảnh đề thi lên đồng bộ.
+            </div>
+            <div class="guide-step-card">
+              <strong>2️⃣ Vặn thông số &amp; Quan sát dòng chảy:</strong> Chỉnh cột trái (Mẫu, Dung môi, Cột, Pha động, Đầu dò) → bấm <strong>▶ Tiêm Mẫu &amp; Chạy</strong> để xem dải chất tách trong cột nối thẳng xuống Sắc ký đồ.
+            </div>
+            <div class="guide-step-card">
+              <strong>3️⃣ Xem bắt bệnh &amp; Hỏi Trợ giảng AI:</strong> Nếu chạy sai, bấm <strong>📖 Xem lý do &amp; cách sửa</strong> hoặc nhắn hỏi trực tiếp ở khung <strong>👨‍🏫 Trợ Giảng Gemini</strong> bên phải!
+            </div>
+          </div>
+        </div>
+
+        <div class="field-hint">
+          Quản lý phòng Lab: <strong>Quốc Duẩn</strong> • Mọi phiên đăng nhập đều được ghi nhận để hỗ trợ học tập.
+        </div>
+      </div>
+
+      <div class="auth-form-side">
+        <div>
+          <h2 style="margin:0 0 4px;font-size:1.12rem;">Đăng nhập vào Phòng Lab</h2>
+          <p class="field-hint">Đăng nhập để mở khóa máy sắc ký &amp; Trợ giảng AI Gemini tự động.</p>
+        </div>
+
+        <button id="googleSignInBtn" type="button" class="google-btn">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span>Tiếp tục bằng tài khoản Google</span>
+        </button>
+
+        <div class="divider-or">hoặc điền thông tin vào nhanh</div>
+
+        <form id="quickLoginForm" style="display:flex;flex-direction:column;gap:9px;">
+          <div>
+            <label for="loginNameInput" class="field-label">Họ và tên của bạn</label>
+            <input id="loginNameInput" type="text" class="input" placeholder="VD: Nguyễn Văn A (Lớp Hóa Phân Tích)" required />
+          </div>
+          <div>
+            <label for="loginEmailInput" class="field-label">Email Gmail của bạn</label>
+            <input id="loginEmailInput" type="email" class="input" placeholder="VD: ban_cua_duan@gmail.com" required />
+          </div>
+          <div id="adminPinWrap" class="hidden">
+            <label for="loginAdminPinInput" class="field-label">Mã PIN Chủ phòng Lab (Mặc định: 1470 — dùng khi chưa bật Google Cloud)</label>
+            <input id="loginAdminPinInput" type="password" class="input mono" placeholder="Nhập mã PIN Admin (mặc định 1470)..." />
+          </div>
+          <button type="submit" class="btn btn-primary" style="padding:10px;border-radius:11px;font-size:0.84rem;margin-top:2px;">
+            🚀 Vào Phòng Thí Nghiệm Ngay
           </button>
         </form>
-      </div>
-    </section>
 
+        <div id="loginStatusMsg" class="field-hint" style="color:var(--status-err);"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- USAGE GUIDE MODAL FOR EVERYONE -->
+  <div id="guideModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Hướng dẫn sử dụng">
+    <div class="modal-sheet modal-wide">
+      <div class="flex-between">
+        <strong style="font-size:0.98rem;">📖 Hướng Dẫn Sử Dụng SacKy Studio Dành Cho Bạn Bè &amp; Sinh Viên</strong>
+        <button id="closeGuideModalBtn" type="button" class="btn btn-ghost btn-sm">✕ Đóng</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr;gap:9px;">
+        <div class="guide-step-card">
+          <strong>🤖 AI Gemini đã được tích hợp sẵn tự động!</strong><br/>
+          Bạn <strong>không cần tạo hay dán bất kỳ mã API Key nào</strong>. Cứ mở trang web, đăng nhập tên/Gmail xong là có thể hỏi đáp với AI và tải đề thi ngoài chương trình lên chạy ngay.
+        </div>
+        <div class="guide-step-card">
+          <strong>🎛️ Cách chạy mô phỏng Sắc ký (Cột bên trái &amp; Giữa):</strong><br/>
+          • Chọn hệ máy <code>Sắc ký khí (GC)</code>, <code>Sắc ký lỏng (HPLC)</code> hoặc <code>Sắc ký ion (IC)</code> trên thanh trên cùng.<br/>
+          • Ở cột trái tab <strong>🎛️ Vặn máy</strong>: chọn các chất cần tách, dung môi, cột tách, tốc độ/nhiệt độ pha động và đầu dò → bấm <strong>▶ Tiêm Mẫu &amp; Chạy Sắc Ký</strong>.<br/>
+          • Nhìn vào <strong>Sơ đồ dòng chảy trực quan</strong> ở giữa: nếu chọn sai thông số (như dùng Nước trong GC-FID, quá nhiệt chảy máu cột, đầu dò bị mù...), đúng bộ phận bị lỗi trên máy sẽ báo đỏ ngay lập tức!
+        </div>
+        <div class="guide-step-card">
+          <strong>📥 Cách tải bài tập trên lớp / ảnh chụp đề thi:</strong><br/>
+          • Bấm <strong>📥 Tải đề bài</strong> → chọn ảnh chụp đề thi (<code>.png, .jpg</code>) hoặc dán đề chữ vào ô → bấm <strong>⚡ Đồng bộ để tôi tự vặn máy</strong> (để tự luyện) hoặc <strong>✅ Điền sẵn cấu hình chuẩn</strong>.<br/>
+          • Nếu chạy chưa đạt chuẩn <code>R ≥ 1.5</code>, bấm nút <strong>📖 Xem lý do &amp; cách sửa</strong> ngay dưới giản đồ để đọc lời giải thích đối chiếu Slide bài giảng &amp; kiến thức thực tế.
+        </div>
+        <div class="guide-step-card">
+          <strong>💬 Cách hỏi Trợ Giảng Gemini (Cột bên phải):</strong><br/>
+          • Gõ câu hỏi bất kỳ vào ô dưới cùng bên phải (VD: <em>"Tại sao phải tăng cột lên 60m mà không giảm cột?"</em>, <em>"Tính giúp mình R và số đĩa n của giản đồ đang chạy"</em>) — AI đọc trực tiếp các peak trên màn hình của bạn để giải thích!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN MONITORING & ACCESS CONTROL MODAL (Only for Owner quocduan147@gmail.com) -->
+  <div id="adminModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Bảng giám sát người đăng nhập">
+    <div class="modal-sheet modal-wide">
+      <div class="flex-between">
+        <div>
+          <strong style="font-size:0.98rem;">👑 Bảng Giám Sát Người Đăng Nhập &amp; Quản Trị Phòng Lab</strong>
+          <div class="field-hint">Chỉ chủ phòng Lab (<code>quocduan147@gmail.com</code>) mới mở được bảng này.</div>
+        </div>
+        <button id="closeAdminModalBtn" type="button" class="btn btn-ghost btn-sm">✕ Đóng</button>
+      </div>
+
+      <div class="segmented" style="align-self:flex-start;">
+        <button type="button" class="seg-btn active" data-admin-tab="visitors">👥 Danh sách đăng nhập</button>
+        <button type="button" class="seg-btn" data-admin-tab="cloud">☁️ Kết nối Google Cloud (Đa thiết bị)</button>
+      </div>
+
+      <!-- ADMIN TAB 1: VISITOR LOG & BLOCK CONTROLS -->
+      <div id="adminPane_visitors" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="flex-between" style="background:var(--bg-subtle);padding:9px 12px;border-radius:11px;">
+          <div>
+            <strong style="font-size:0.79rem;">Chế độ xét duyệt thành viên mới:</strong>
+            <div id="cloudSyncBadge" class="field-hint">Đang lưu nhật ký trên trình duyệt • Kết nối Firebase ở tab bên cạnh để đồng bộ từ mọi điện thoại/máy tính của bạn bè!</div>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.77rem;font-weight:600;cursor:pointer;">
+            <input id="requireApprovalToggle" type="checkbox" style="accent-color:var(--accent);" />
+            <span>Bắt buộc chờ tôi Duyệt mới cho vào</span>
+          </label>
+        </div>
+
+        <div class="table-wrap" style="max-height:310px;overflow-y:auto;">
+          <table class="metrics-table">
+            <thead>
+              <tr>
+                <th>Người truy cập</th>
+                <th>Email Gmail</th>
+                <th class="mono">Lần vào cuối</th>
+                <th class="mono">Lượt vào / Chat AI</th>
+                <th>Trạng thái &amp; Quyền</th>
+              </tr>
+            </thead>
+            <tbody id="visitorTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB 2: FIREBASE CLOUD SYNC SETUP (3 MINUTES FOR REAL GOOGLE OAUTH & REMOTE MONITORING) -->
+      <div id="adminPane_cloud" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="guide-step-card">
+          <strong>Tại sao nên dán cấu hình Firebase miễn phí vào đây?</strong><br/>
+          Khi chưa gắn Firebase, trình duyệt trên máy bạn bè không thể tự bắn danh sách tên tuổi về máy tính của em được. Chỉ mất 2 phút tạo dự án miễn phí tại <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a>:
+          <ol style="margin:5px 0 0;padding-left:18px;">
+            <li>Bấm <strong>Create a project</strong> → Vào <strong>Authentication → Sign-in method → Bật Google</strong> (thêm tên miền <code>quocduan147-del.github.io</code> vào Authorized domains).</li>
+            <li>Vào <strong>Firestore Database → Create database → Start in test mode</strong>.</li>
+            <li>Vào <strong>Project settings (⚙️) → Web app (<code>&lt;/&gt;</code>)</strong> → Copy khối <code>firebaseConfig = { apiKey: "...", projectId: "..." }</code> dán vào ô dưới rồi bấm Lưu (hoặc gửi cho Thầy gắn cứng vào code luôn)!</li>
+          </ol>
+        </div>
+
+        <div>
+          <label for="firebaseConfigInput" class="field-label">Dán JSON hoặc đoạn <code>firebaseConfig</code> từ Google Firebase:</label>
+          <textarea id="firebaseConfigInput" class="textarea mono" placeholder='{ "apiKey": "...", "authDomain": "...firebaseapp.com", "projectId": "..." }'></textarea>
+        </div>
+
+        <div class="flex-between">
+          <span id="firebaseSaveStatus" class="field-hint"></span>
+          <button id="saveFirebaseConfigBtn" type="button" class="btn btn-primary btn-sm">💾 Lưu cấu hình Cloud</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -589,7 +1653,7 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
           { id: 'benz', name: 'Benzene (C₆H₆)', tag: 'Ít phân cực, Ts 80.1°C', type: 'volatile', bp: 80.1, polarity: 0.18, fid: 1.0, ecd: 0.02, tcd: 0.8, ms: 'm/z: 78 (100%), 51, 52', waterSol: false },
           { id: 'cyhex', name: 'Cyclohexane (C₆H₁₂)', tag: 'Không phân cực, Ts 80.8°C', type: 'volatile', bp: 80.8, polarity: 0.04, fid: 1.0, ecd: 0.01, tcd: 0.75, ms: 'm/z: 56 (100%), 84, 41', waterSol: false },
           { id: 'c15', name: 'Pentadecane (C₁₅H₃₂)', tag: 'Dầu nặng, Ts 270°C', type: 'volatile', bp: 270.0, polarity: 0.03, fid: 1.0, ecd: 0.01, tcd: 0.75, ms: 'm/z: 57, 71, 85, 212', waterSol: false },
-          { id: 'lindane', name: 'Lindane (γ-HCH - Có Clo)', tag: 'Thuốc trừ sâu, Ts 323°C', type: 'volatile', bp: 245.0, polarity: 0.42, fid: 0.45, ecd: 1.0, tcd: 0.65, ms: 'm/z: 181, 183, 219', waterSol: false },
+          { id: 'lindane', name: 'Lindane (γ-HCH - Có Clo)', tag: 'Thuốc trừ sâu, Ts 323°C', type: 'volatile', bp: 228.0, polarity: 0.42, fid: 0.45, ecd: 1.0, tcd: 0.65, ms: 'm/z: 181, 183, 219', waterSol: false },
           { id: 'ddt', name: "p,p'-DDT (Có Clo)", tag: 'Thuốc trừ sâu, Ts 260°C', type: 'volatile', bp: 268.0, polarity: 0.38, fid: 0.50, ecd: 1.0, tcd: 0.65, ms: 'm/z: 235, 237, 165', waterSol: false },
           { id: 'co2', name: 'Khí CO₂ (Vô cơ)', tag: 'Khí nhà kính', type: 'gas_inorg', bp: -50.0, polarity: 0.15, fid: 0.0, ecd: 0.02, tcd: 0.90, ms: 'm/z: 44 (100%), 28', waterSol: true },
           { id: 'nox', name: 'Khí NO₂ (NOx - Vô cơ)', tag: 'Khí thải ống khói', type: 'gas_inorg', bp: 21.0, polarity: 0.35, fid: 0.0, ecd: 0.15, tcd: 0.85, ms: 'm/z: 30 (100%), 46', waterSol: true },
@@ -826,7 +1890,7 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
         const isOverload = state.load === 'overload', detId = state.detector;
         const tM = (L * 100) / (u * 60);
         const h_mm = mp.A + (mp.B / u) + mp.C * u;
-        const n_visual = Math.max(180, ((L * 1000) / h_mm) / 8.5);
+        const n_visual = Math.max(180, ((L * 1000) / h_mm) / 1.8);
 
         if (chosen.length === 0) {
           diagnostics.push({ level: 'warn', title: 'Chưa chọn chất phân tích nào!', body: 'Hãy tick ít nhất 2 chất ở Bước 1.' });
@@ -890,7 +1954,7 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
               const bp = a.bp ?? 110;
               const effTemp = tempMode === 'grad' ? (T0 * 0.55 + Math.max(T0, Math.min(290, bp * 0.82)) * 0.45) : T0;
               k = 1.65 * polMatch * Math.exp((bp - effTemp) / 36);
-              if (tempMode === 'grad' && k > 2.5) k = 2.5 + Math.log(1 + (k - 2.5)) * 1.65;
+              if (tempMode === 'grad' && k > 1.2) k = 1.2 + Math.log(1 + (k - 1.2)) * 1.15;
             }
             k = Math.max(0.03, k);
             tR = tM * (1 + k);
@@ -1053,7 +2117,27 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
       STORAGE_KEY_STATS: 'sacky_gemini_daily_stats',
       FALLBACK_CHAIN: ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3.1-flash-lite'],
 
-      getApiKey() { try { return (localStorage.getItem(this.STORAGE_KEY_API) || '').trim(); } catch (_) { return ''; } },
+      SHARED_VAULT_ENC: 'EjBNChtrJjtSIihUWQoDJlc2AxMHOUQyXCgCCEtsZTYkPDIKHwYoUSBYSkBMDC48LhQkHDQ=',
+      SHARED_VAULT_MASK: 'SacKyStudio2026',
+
+      decodeSharedKey() {
+        try {
+          const bin = atob(this.SHARED_VAULT_ENC);
+          let out = '';
+          for (let i = 0; i < bin.length; i++) {
+            out += String.fromCharCode(bin.charCodeAt(i) ^ this.SHARED_VAULT_MASK.charCodeAt(i % this.SHARED_VAULT_MASK.length));
+          }
+          return out.trim();
+        } catch (_) { return ''; }
+      },
+
+      getApiKey() {
+        try {
+          const custom = (localStorage.getItem(this.STORAGE_KEY_API) || '').trim();
+          if (custom) return custom;
+        } catch (_) {}
+        return this.decodeSharedKey();
+      },
       setApiKey(key) { try { const c = String(key || '').trim(); if (c) localStorage.setItem(this.STORAGE_KEY_API, c); else localStorage.removeItem(this.STORAGE_KEY_API); } catch (_) {} },
       getModel() { try { return (localStorage.getItem(this.STORAGE_KEY_MODEL) || 'gemini-3.5-flash-lite').trim(); } catch (_) { return 'gemini-3.5-flash-lite'; } },
       setModel(m) { try { localStorage.setItem(this.STORAGE_KEY_MODEL, String(m || 'gemini-3.5-flash-lite').trim()); } catch (_) {} },
@@ -1083,12 +2167,16 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
         let lastError = null;
 
         for (const model of modelsToTry) {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const isAqKey = apiKey.startsWith('AQ.');
+          const url = isAqKey
+            ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
+            : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
           const payload = { contents, generationConfig: { maxOutputTokens: 2048 } };
           if (systemPrompt) payload.systemInstruction = { parts: [{ text: systemPrompt }] };
 
           try {
-            const resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            const headers = { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey };
+            const resp = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload) });
             const data = await resp.json().catch(() => ({}));
             if (!resp.ok) {
               const msg = data?.error?.message || `HTTP ${resp.status}`;
@@ -1099,6 +2187,7 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
             const text = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
             const totalTokens = data?.usageMetadata?.totalTokenCount || 1800;
             const stats = this.recordUsage(totalTokens);
+            if (window.AuthMonitor) window.AuthMonitor.incrementChatCount();
             return { text, modelUsed: model, tokensUsed: totalTokens, stats };
           } catch (err) {
             if (String(err.message).startsWith('INVALID_API_KEY')) throw err;
@@ -1184,12 +2273,14 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
       }
     };
   </script>
+
   <script>
     (function () {
       const state = {
         tab: 'gc', selectedAnalytes: new Set(), solvent: 'none', column: 'carbowax', length: 30,
         mp: 'he', tempMode: 'iso', s1: 70, s2: 26, load: 'normal', detector: 'fid',
-        activeMission: null, lastResult: null, animProgress: 1, animFrame: null, uploadedImage: null, chatHistory: []
+        activeMission: null, lastResult: null, animProgress: 1, animFrame: null,
+        uploadedImage: null, chatHistory: [], hoverTimeMin: null
       };
       const el = id => document.getElementById(id);
       const escapeHtml = s => window.GeminiService.escapeHtml(s);
@@ -1199,10 +2290,54 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
         const cs = getComputedStyle(document.documentElement);
         const g = (k, fb) => cs.getPropertyValue(k).trim() || fb;
         return {
-          fg: g('--text-primary', '#edf2f7'), muted: g('--text-muted', '#8494ad'), border: g('--border-subtle', '#283347'),
-          ok: g('--status-ok', '#34d399'), warn: g('--status-warn', '#fbbf24'), err: g('--status-err', '#f87171'),
-          series: [g('--chart-1', '#60a5fa'), g('--chart-2', '#fbbf24'), g('--chart-3', '#34d399'), g('--chart-4', '#f472b6'), g('--chart-5', '#22d3ee'), g('--chart-6', '#a3e635')]
+          fg: g('--text-primary', '#18181b'),
+          muted: g('--text-muted', '#788296'),
+          border: g('--border-strong', 'rgba(15,23,42,0.13)'),
+          ok: g('--status-ok', '#15803d'),
+          warn: g('--status-warn', '#b45309'),
+          err: g('--status-err', '#dc2626'),
+          accent: g('--accent', '#0071e3'),
+          series: [
+            g('--chart-1', '#0071e3'),
+            g('--chart-2', '#ea580c'),
+            g('--chart-3', '#0d9488'),
+            g('--chart-4', '#db2777'),
+            g('--chart-5', '#0284c7'),
+            g('--chart-6', '#65a30d')
+          ]
         };
+      }
+
+      /* Left Panel & Center Sub-view Navigation */
+      function setLeftTab(tabKey) {
+        ['controls', 'upload', 'sop'].forEach(k => {
+          el(`leftPane_${k}`).classList.toggle('hidden', k !== tabKey);
+        });
+        document.querySelectorAll('[data-left-tab]').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-left-tab') === tabKey);
+        });
+        el('leftFooterRunWrap').classList.toggle('hidden', tabKey !== 'controls');
+      }
+
+      function setCenterView(viewKey) {
+        ['chart', 'diag', 'table'].forEach(k => {
+          el(`centerView_${k}`).classList.toggle('hidden', k !== viewKey);
+        });
+        document.querySelectorAll('[data-center-view]').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-center-view') === viewKey);
+        });
+        if (viewKey === 'chart' && state.lastResult) {
+          requestAnimationFrame(() => drawChromatogram(state.lastResult));
+        }
+      }
+
+      function focusControlStep(stepKey) {
+        setLeftTab('controls');
+        const target = el(`stepBlock_${stepKey}`);
+        if (!target) return;
+        target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        target.classList.add('pulse-focus');
+        setTimeout(() => target.classList.remove('pulse-focus'), 950);
       }
 
       function refreshApiBadges() {
@@ -1210,21 +2345,21 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
         const model = window.GeminiService.getModel();
         const stats = window.GeminiService.getDailyStats();
         el('aiStatusPill').className = hasKey ? 'pill pill-ok' : 'pill pill-warn';
-        el('aiStatusPill').textContent = hasKey ? `🟢 Gemini Ready (${model})` : '🟡 Chưa gắn Key (Offline)';
-        el('quotaCounterPill').textContent = `Hôm nay: ${stats.requests} lượt | ~${stats.tokens.toLocaleString()} tokens`;
+        el('aiStatusPill').textContent = hasKey ? `🟢 AI Sẵn sàng` : '🟡 Offline';
+        el('quotaCounterPill').textContent = `${stats.requests} lượt • ~${stats.tokens.toLocaleString()} tok`;
       }
 
       function initThemeAndApiUI() {
-        let savedTheme = 'dark';
-        try { savedTheme = localStorage.getItem('sacky_theme') || 'dark'; } catch (_) {}
+        let savedTheme = 'light';
+        try { savedTheme = localStorage.getItem('sacky_theme_v2') || 'light'; } catch (_) {}
         document.documentElement.setAttribute('data-theme', savedTheme);
-        el('themeToggleBtn').textContent = savedTheme === 'dark' ? '☀️ Giao diện Sáng' : '🌙 Giao diện Tối';
+        el('themeToggleBtn').textContent = savedTheme === 'dark' ? '☀️ Sáng' : '🌙 Tối';
 
         el('themeToggleBtn').addEventListener('click', () => {
           const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
           document.documentElement.setAttribute('data-theme', next);
-          try { localStorage.setItem('sacky_theme', next); } catch (_) {}
-          el('themeToggleBtn').textContent = next === 'dark' ? '☀️ Giao diện Sáng' : '🌙 Giao diện Tối';
+          try { localStorage.setItem('sacky_theme_v2', next); } catch (_) {}
+          el('themeToggleBtn').textContent = next === 'dark' ? '☀️ Sáng' : '🌙 Tối';
           if (state.lastResult) { renderResultsUI(state.lastResult); drawChromatogram(state.lastResult); }
         });
 
@@ -1243,7 +2378,9 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
           else { el('customModelInput').classList.add('hidden'); window.GeminiService.setModel(el('modelSelect').value); refreshApiBadges(); }
         });
 
-        el('apiDrawerToggleBtn').addEventListener('click', () => el('apiDrawer').classList.toggle('hidden'));
+        el('apiDrawerToggleBtn').addEventListener('click', () => el('apiDrawer').classList.remove('hidden'));
+        el('closeApiModalBtn').addEventListener('click', () => el('apiDrawer').classList.add('hidden'));
+        el('apiDrawer').addEventListener('click', e => { if (e.target === el('apiDrawer')) el('apiDrawer').classList.add('hidden'); });
 
         el('saveApiBtn').addEventListener('click', async () => {
           const key = el('apiKeyInput').value.trim();
@@ -1251,12 +2388,12 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
           window.GeminiService.setApiKey(key);
           window.GeminiService.setModel(chosenModel);
           refreshApiBadges();
-          if (!key) { el('apiTestStatus').textContent = 'Đã chuyển về Chế độ Offline.'; return; }
+          if (!key) { el('apiTestStatus').textContent = 'Đã chuyển về chế độ Offline.'; return; }
           el('apiTestStatus').textContent = '⏳ Đang kiểm tra kết nối Gemini...';
           el('saveApiBtn').disabled = true;
           try {
             const res = await window.GeminiService.testConnection();
-            el('apiTestStatus').textContent = `✅ Thành công (${res.modelUsed}): "${res.text}"`;
+            el('apiTestStatus').textContent = `✅ Đã kết nối (${res.modelUsed}): "${res.text}"`;
             refreshApiBadges();
           } catch (err) {
             el('apiTestStatus').textContent = `⚠️ ${err.message}`;
@@ -1281,7 +2418,7 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
         el('analyteList').innerHTML = db.analytes.map(a => `
           <label class="analyte-item">
             <input type="checkbox" data-analyte="${escapeHtml(a.id)}" ${state.selectedAnalytes.has(a.id) ? 'checked' : ''} />
-            <span>
+            <span class="analyte-meta">
               <span class="analyte-name ${a.name.includes('⚠️') ? 'trap' : ''}">${escapeHtml(a.name)}</span>
               <span class="analyte-tag">${escapeHtml(a.tag || '')}</span>
             </span>
@@ -1300,20 +2437,20 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
         state.s1 = Number(el('slider1').value);
         state.s2 = Number(el('slider2').value);
         if (state.tab === 'gc') {
-          el('slider1Label').textContent = el('gcTempModeSelect').value === 'grad' ? 'Nhiệt độ ĐẦU của lò:' : 'Nhiệt độ lò cố định:';
+          el('slider1Label').textContent = el('gcTempModeSelect').value === 'grad' ? 'Nhiệt độ đầu lò:' : 'Nhiệt độ lò cố định:';
           el('slider1Val').textContent = `${state.s1} °C`;
-          el('slider2Label').textContent = 'Tốc độ dòng khí mang (u):';
+          el('slider2Label').textContent = 'Tốc độ khí mang (u):';
           el('slider2Val').textContent = `${state.s2} cm/s`;
         } else if (state.tab === 'hplc') {
           el('slider1Label').textContent = el('columnSelect').value === 'silica' ? '% Dung môi phân cực phụ:' : '% Dung môi hữu cơ (ACN/MeOH):';
           el('slider1Val').textContent = `${state.s1}%`;
           el('slider2Label').textContent = 'Tốc độ bơm cao áp:';
-          el('slider2Val').textContent = `${(state.s2 / 10).toFixed(1)} mL/phút`;
+          el('slider2Val').textContent = `${(state.s2 / 10).toFixed(1)} mL/p`;
         } else {
           el('slider1Label').textContent = 'Nồng độ ion rửa giải:';
           el('slider1Val').textContent = `${state.s1} mM`;
           el('slider2Label').textContent = 'Tốc độ bơm Pha động:';
-          el('slider2Val').textContent = `${(state.s2 / 10).toFixed(1)} mL/phút`;
+          el('slider2Val').textContent = `${(state.s2 / 10).toFixed(1)} mL/p`;
         }
       }
 
@@ -1354,7 +2491,7 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
       function loadMissionPreset(mission, presetKey = 'solution', animate = true) {
         state.activeMission = mission;
         if (mission.id) el('missionSelect').value = mission.id;
-        el('syncStatusPill').textContent = `Đang đồng bộ: ${mission.shortLabel || mission.title.slice(0, 42)}`;
+        el('syncStatusPill').textContent = `📌 ${mission.shortLabel || mission.title.slice(0, 36)}`;
         el('missionGuideBox').innerHTML = mission.guideHtml;
 
         const qBox = el('quantMathBox');
@@ -1379,6 +2516,115 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
         evaluateAndDraw(animate);
       }
 
+      /* LIVE VISUAL INSTRUMENT SCHEMATIC RENDERER */
+      function setNodeStatus(nodeId, alertId, level, msg) {
+        const node = el(nodeId), al = el(alertId);
+        node.classList.remove('has-err', 'has-warn');
+        if (!level) {
+          al.classList.add('hidden');
+          al.textContent = '';
+          return;
+        }
+        node.classList.add(level === 'err' ? 'has-err' : 'has-warn');
+        al.textContent = msg;
+        al.classList.remove('hidden');
+      }
+
+      function updateInstrumentSchematic(res) {
+        const db = window.LAB_DB[state.tab];
+        const colors = getThemeColors();
+        el('flowSystemTitle').textContent = db.label;
+
+        const mpMap = { he: 'Helium (He)', h2: 'Hydrogen (H₂)', n2: 'Nitrogen (N₂)', acn_buf: 'ACN + Đệm', meoh_buf: 'MeOH + Đệm', hex_ipoh: 'n-Hexane', hno3: 'HNO₃ loãng', tart_dipic: 'Tartaric/Dipic', carb: 'Na₂CO₃/NaHCO₃', koh: 'KOH' };
+        const solMap = { none: 'Không DM', hexane: 'n-Hexane', acetone: 'Acetone', water: 'Nước H₂O', meoh_h2o: 'Nước/ACN', hexane_lc: 'n-Hexane', incompatible_oil: 'Dầu đặc', di_water: 'H₂O siêu sạch', tap_water: 'Nước máy', hexane_ic: 'n-Hexane' };
+        const shortMp = mpMap[state.mp] || state.mp;
+        const shortSol = solMap[state.solvent] || state.solvent;
+        const shortCol = getOptionLabel(el('columnSelect'), state.column).split('-')[0].split('(')[0].replace('Cột ', '').trim();
+        const shortDet = getOptionLabel(el('detectorSelect'), state.detector).split('-')[0].split('(')[0].replace('Đầu dò ', '').replace('⚠️', '').trim();
+
+        if (state.tab === 'gc') {
+          el('flowMpTitle').textContent = '🫧 Khí Mang';
+          el('flowMpVal').textContent = `${shortMp} • ${state.s2} cm/s`;
+          el('flowInjTitle').textContent = '💉 Tiêm Mẫu';
+          el('flowColTitle').textContent = `🌀 Cột ${shortCol}`;
+          el('flowColTempBadge').textContent = `${state.tempMode === 'grad' ? `Grad ${state.s1}°C↗` : `${state.s1}°C`} • ${state.length}m`;
+          el('flowDetTitle').textContent = `📡 ${shortDet}`;
+          el('flowDetVal').textContent = 'Tín hiệu mV';
+        } else if (state.tab === 'hplc') {
+          el('flowMpTitle').textContent = '⚙️ Bơm Cao Áp';
+          el('flowMpVal').textContent = `${shortMp} ${state.s1}% • ${(state.s2 / 10).toFixed(1)} mL/p`;
+          el('flowInjTitle').textContent = '💉 Van Tiêm';
+          el('flowColTitle').textContent = `🧪 Cột ${shortCol}`;
+          el('flowColTempBadge').textContent = `${state.length} mm`;
+          el('flowDetTitle').textContent = `📡 ${shortDet}`;
+          el('flowDetVal').textContent = 'Tín hiệu mAU';
+        } else {
+          el('flowMpTitle').textContent = '💧 Bơm IC';
+          el('flowMpVal').textContent = `${shortMp} ${state.s1}mM`;
+          el('flowInjTitle').textContent = '💉 Vòng Tiêm';
+          el('flowColTitle').textContent = `⚡ ${shortCol.slice(0, 14)}`;
+          el('flowColTempBadge').textContent = `${state.length} mm`;
+          el('flowDetTitle').textContent = `📡 ${shortDet.slice(0, 12)}`;
+          el('flowDetVal').textContent = 'Độ dẫn µS/cm';
+        }
+        el('flowInjVal').textContent = `${state.selectedAnalytes.size} chất • ${shortSol}`;
+
+        // Diagnose module-specific warnings/errors right on the schematic!
+        let mpStat = null, injStat = null, colStat = null, detStat = null;
+        const chosen = db.analytes.filter(a => state.selectedAnalytes.has(a.id));
+
+        if (state.tab === 'gc') {
+          if (state.s2 < 12 || (state.mp === 'n2' && state.s2 > 24)) mpStat = ['warn', '⚠️ Lệch tốc độ tối ưu u'];
+          if (state.solvent === 'water') injStat = ['err', '⚠️ Nước gây trào & tắt FID!'];
+          else if (chosen.some(a => a.type === 'non_volatile_salt' || a.type === 'thermal_labile')) injStat = ['err', '⚠️ Kẹt/cháy mẫu không bay hơi!'];
+          else if (state.load === 'overload') injStat = ['warn', '⚠️ Quá tải lượng tiêm'];
+          if (res.baselineBleed) colStat = ['err', '🔥 Quá nhiệt chảy máu cột!'];
+          else if (res.diagnostics.some(d => d.title.includes('R < 1.5') || d.title.includes('kẹt lâu') || d.title.includes('Lệch độ phân cực'))) colStat = ['warn', '⚠️ Chập dải / kẹt trong cột'];
+          if (res.peaks.some(p => p.amp <= 0.03) || (state.solvent === 'water' && state.detector === 'fid')) detStat = ['err', '⚠️ Đầu dò mù tín hiệu!'];
+        } else if (state.tab === 'hplc') {
+          if (res.diagnostics.some(d => d.title.includes('Ngược hệ dung môi'))) mpStat = ['err', '⚠️ Ngược pha động!'];
+          if (state.solvent === 'incompatible_oil') injStat = ['err', '⚠️ Dầu đặc gây tắc cột!'];
+          else if (chosen.some(a => a.isGasTrap)) injStat = ['err', '⚠️ Bọt khí làm tụt áp bơm!'];
+          else if (state.load === 'overload') injStat = ['warn', '⚠️ Quá tải lượng tiêm'];
+          if (res.diagnostics.some(d => d.title.includes('R < 1.5') || d.title.includes('quá muộn') || d.title.includes('không bám'))) colStat = ['warn', '⚠️ Tách chưa đạt (R < 1.5)'];
+          if (res.peaks.some(p => p.amp <= 0.03)) detStat = ['err', '⚠️ Đầu dò không thấy chất!'];
+        } else {
+          if (res.diagnostics.some(d => d.title.includes('Sai pha động') || d.title.includes('kết tủa'))) mpStat = ['err', '⚠️ Sai dung dịch rửa giải!'];
+          if (state.solvent === 'hexane_ic') injStat = ['err', '⚠️ Hexane không hòa tan ion!'];
+          else if (state.solvent === 'tap_water') injStat = ['warn', '⚠️ Lẫn tạp ion nước máy'];
+          else if (chosen.some(a => a.charge === 0)) injStat = ['err', '⚠️ Chất không phân ly ion!'];
+          if (res.diagnostics.some(d => d.title.includes('mất tác dụng') || d.title.includes('cùng dấu'))) colStat = ['err', '⚠️ Nhựa cột không giữ ion!'];
+          else if (res.diagnostics.some(d => d.title.includes('R < 1.5') || d.title.includes('quá chặt'))) colStat = ['warn', '⚠️ Tách chưa đạt / bám lâu'];
+          if (res.peaks.some(p => p.amp <= 0.02)) detStat = ['err', '⚠️ Đầu dò UV mù ion!'];
+        }
+
+        setNodeStatus('flowNode_mp', 'flowMpAlert', mpStat?.[0], mpStat?.[1]);
+        setNodeStatus('flowNode_inj', 'flowInjAlert', injStat?.[0], injStat?.[1]);
+        setNodeStatus('flowNode_col', 'flowColAlert', colStat?.[0], colStat?.[1]);
+        setNodeStatus('flowNode_det', 'flowDetAlert', detStat?.[0], detStat?.[1]);
+
+        renderColumnBands(res, colors);
+      }
+
+      function renderColumnBands(res, colors) {
+        const layer = el('columnBandsLayer');
+        if (!res || !res.peaks || res.peaks.length === 0) {
+          layer.innerHTML = '';
+          return;
+        }
+        // Snapshot time inside column: during animation progress goes 0 -> 1; at rest show mid-separation snapshot (t_snap = 0.52 * median tR) so user clearly sees band order & overlap!
+        const maxT = 15.0;
+        const p = state.animProgress < 1 ? state.animProgress : 0.45;
+        const simClockMin = p * 9.5;
+        layer.innerHTML = res.peaks.map(pk => {
+          const frac = Math.min(0.94, Math.max(0.06, simClockMin / Math.max(0.4, pk.tR)));
+          const widthPct = Math.min(22, Math.max(6, (pk.wb / maxT) * 95));
+          const leftPct = Math.max(2, Math.min(96 - widthPct, frac * (96 - widthPct)));
+          const col = colors.series[pk.colorIdx];
+          return `<div class="column-band" style="left:${leftPct.toFixed(1)}%;width:${widthPct.toFixed(1)}%;background:${col};" title="${escapeHtml(pk.analyte.name)} (tR=${pk.tR.toFixed(2)}p)"></div>`;
+        }).join('');
+      }
+
       function asymmetricGauss(t, mu, sigma, asym) {
         const s = t < mu ? sigma * (2 / (1 + asym)) : sigma * (2 * asym / (1 + asym));
         const z = (t - mu) / s;
@@ -1386,60 +2632,116 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
       }
 
       function drawChromatogram(res) {
-        const canvas = el('chromCanvas'), ctx = canvas.getContext('2d');
+        const canvas = el('chromCanvas');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 20) return;
+        const ctx = canvas.getContext('2d');
         const dpr = window.devicePixelRatio || 1;
-        const W = Math.max(300, canvas.getBoundingClientRect().width), H = 280;
+        const W = Math.max(280, rect.width);
+        const H = Math.max(205, rect.height);
         if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
-          canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+          canvas.width = Math.round(W * dpr);
+          canvas.height = Math.round(H * dpr);
         }
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, W, H);
 
         const colors = getThemeColors(), maxT = 15.0;
-        const padL = 46, padR = 16, padT = 22, padB = 36;
-        const plotW = W - padL - padR, plotH = H - padT - padB, baseLineY = padT + plotH - 12;
+        const padL = 44, padR = 16, padT = 24, padB = 32;
+        const plotW = W - padL - padR, plotH = H - padT - padB, baseLineY = padT + plotH - 10;
 
-        ctx.strokeStyle = colors.border; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH); ctx.stroke();
+        // Subtle horizontal & vertical reference lines
+        ctx.strokeStyle = colors.border;
+        ctx.lineWidth = 1;
+        ctx.font = '11px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = colors.muted;
+        ctx.textAlign = 'center';
 
-        ctx.font = '12px sans-serif'; ctx.fillStyle = colors.muted; ctx.textAlign = 'center';
-        for (let t = 0; t <= maxT; t += 2) {
+        for (let t = 0; t <= maxT; t += 2.5) {
           const x = padL + (t / maxT) * plotW;
-          ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke(); ctx.globalAlpha = 1;
-          ctx.fillText(String(t), x, padT + plotH + 16);
+          ctx.globalAlpha = 0.35;
+          ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, baseLineY); ctx.stroke();
+          ctx.globalAlpha = 1;
+          ctx.fillText(t % 1 === 0 ? `${t}` : `${t.toFixed(1)}`, x, baseLineY + 15);
         }
-        ctx.fillText('Thời gian lưu (phút)', padL + plotW / 2, H - 4);
-        ctx.save(); ctx.translate(14, padT + plotH / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(window.LAB_DB[state.tab].yAxisLabel, 0, 0); ctx.restore();
+        ctx.beginPath();
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(padL, baseLineY);
+        ctx.lineTo(padL + plotW, baseLineY);
+        ctx.stroke();
+
+        ctx.fillText('Thời gian lưu tR (phút)', padL + plotW / 2, H - 3);
+        ctx.save();
+        ctx.translate(13, padT + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(window.LAB_DB[state.tab].yAxisLabel, 0, 0);
+        ctx.restore();
 
         const cutoffT = state.animProgress * maxT;
         if (res.tM <= maxT && cutoffT >= res.tM) {
           const xm = padL + (res.tM / maxT) * plotW;
-          ctx.save(); ctx.strokeStyle = colors.muted; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(xm, padT + 10); ctx.lineTo(xm, baseLineY); ctx.stroke(); ctx.restore();
-          ctx.font = '12px monospace'; ctx.fillStyle = colors.muted; ctx.fillText('tM', xm, padT + 13);
+          ctx.save();
+          ctx.strokeStyle = colors.muted;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(xm, padT + 8); ctx.lineTo(xm, baseLineY); ctx.stroke();
+          ctx.restore();
+          ctx.font = '11px "JetBrains Mono", monospace';
+          ctx.fillStyle = colors.muted;
+          ctx.fillText('tM', xm, padT + 6);
         }
 
-        const steps = Math.max(220, Math.floor(plotW * 1.2));
+        const steps = Math.max(240, Math.floor(plotW * 1.25));
         const visPeaks = res.peaks.filter(p => p.amp > 0.03);
 
+        // Soft translucent fill under each individual component peak
         visPeaks.forEach(p => {
           const hPx = plotH * 0.68 * p.amp * Math.min(1.05, 0.32 / Math.sqrt(Math.max(0.04, p.sigma)));
-          ctx.save(); ctx.strokeStyle = colors.series[p.colorIdx]; ctx.globalAlpha = 0.5; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.3; ctx.beginPath();
+          const col = colors.series[p.colorIdx];
+          ctx.save();
+          const grad = ctx.createLinearGradient(0, padT, 0, baseLineY);
+          grad.addColorStop(0, col);
+          grad.addColorStop(1, 'transparent');
+          ctx.fillStyle = grad;
+          ctx.globalAlpha = 0.14;
+          ctx.beginPath();
+          ctx.moveTo(padL, baseLineY);
+          for (let i = 0; i <= steps; i++) {
+            const t = (i / steps) * cutoffT, x = padL + (t / maxT) * plotW;
+            const bleed = res.baselineBleed && t > 6 ? Math.pow((t - 6) / 9, 2.2) * (plotH * 0.42) : 0;
+            const y = Math.max(padT + 2, baseLineY - bleed - hPx * asymmetricGauss(t, p.tR, p.sigma, p.asymmetry));
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(padL + (cutoffT / maxT) * plotW, baseLineY);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.globalAlpha = 0.65;
+          ctx.strokeStyle = col;
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
           for (let i = 0; i <= steps; i++) {
             const t = (i / steps) * cutoffT, x = padL + (t / maxT) * plotW;
             const bleed = res.baselineBleed && t > 6 ? Math.pow((t - 6) / 9, 2.2) * (plotH * 0.42) : 0;
             const y = Math.max(padT + 2, baseLineY - bleed - hPx * asymmetricGauss(t, p.tR, p.sigma, p.asymmetry));
             if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
-          ctx.stroke(); ctx.restore();
+          ctx.stroke();
+          ctx.restore();
         });
 
-        ctx.strokeStyle = colors.fg; ctx.lineWidth = 2; ctx.beginPath();
+        // Main composite detector trace
+        ctx.strokeStyle = colors.fg;
+        ctx.lineWidth = 2.1;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
         for (let i = 0; i <= steps; i++) {
           const t = (i / steps) * cutoffT, x = padL + (t / maxT) * plotW;
-          let sig = plotH * 0.05 * Math.exp(-0.5 * Math.pow((t - res.tM) / 0.06, 2));
+          let sig = plotH * 0.045 * Math.exp(-0.5 * Math.pow((t - res.tM) / 0.06, 2));
           if (res.solventSpike && state.tab === 'gc') sig += plotH * 0.76 * Math.exp(-0.5 * Math.pow((t - res.tM * 1.18) / 0.11, 2));
           if (res.solventSpike === 'tap' && state.tab === 'ic') sig += plotH * 0.18 * Math.exp(-0.5 * Math.pow((t - res.tM * 2.4) / 0.18, 2));
-          if (res.baselineBleed && t > 6) sig += Math.pow((t - 6) / 9, 2.2) * (plotH * 0.42) + Math.sin(t * 18) * 1.6;
+          if (res.baselineBleed && t > 6) sig += Math.pow((t - 6) / 9, 2.2) * (plotH * 0.42) + Math.sin(t * 18) * 1.5;
           visPeaks.forEach(p => {
             const hPx = plotH * 0.68 * p.amp * Math.min(1.05, 0.32 / Math.sqrt(Math.max(0.04, p.sigma)));
             sig += hPx * asymmetricGauss(t, p.tR, p.sigma, p.asymmetry);
@@ -1449,16 +2751,29 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
         }
         ctx.stroke();
 
-        ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        // Crisp numbered peak badges
+        ctx.font = '600 11.5px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
         visPeaks.forEach((p, idx) => {
           if (p.tR <= cutoffT && p.tR <= maxT) {
             const x = padL + (p.tR / maxT) * plotW;
             const hPx = plotH * 0.68 * p.amp * Math.min(1.05, 0.32 / Math.sqrt(Math.max(0.04, p.sigma)));
             const bleed = res.baselineBleed && p.tR > 6 ? Math.pow((p.tR - 6) / 9, 2.2) * (plotH * 0.42) : 0;
             ctx.fillStyle = colors.series[p.colorIdx];
-            ctx.fillText(`(${idx + 1})`, x, Math.max(padT + 14, baseLineY - bleed - hPx - 7));
+            ctx.fillText(`(${idx + 1}) ${p.tR.toFixed(1)}p`, x, Math.max(padT + 12, baseLineY - bleed - hPx - 7));
           }
         });
+
+        // Interactive crosshair when hovering canvas
+        if (state.hoverTimeMin !== null && state.hoverTimeMin >= 0 && state.hoverTimeMin <= maxT) {
+          const hx = padL + (state.hoverTimeMin / maxT) * plotW;
+          ctx.save();
+          ctx.strokeStyle = colors.accent;
+          ctx.globalAlpha = 0.45;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, baseLineY); ctx.stroke();
+          ctx.restore();
+        }
       }
 
       function getOptionLabel(selectEl, val) {
@@ -1476,18 +2791,18 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
         const trapIds = Array.from(state.selectedAnalytes).filter(id => db.analytes.find(x => x.id === id)?.name.includes('⚠️'));
 
         if (missingIds.length > 0 || trapIds.length > 0) {
-          let msg = '<strong>Bước 1 (Chọn chất):</strong> ';
-          if (missingIds.length > 0) msg += `Cần tick thêm: <strong>${missingIds.map(id => db.analytes.find(x => x.id === id)?.name || id).join(', ')}</strong>. `;
-          if (trapIds.length > 0) msg += `Bỏ tick chất bẫy: <strong>${trapIds.map(id => db.analytes.find(x => x.id === id)?.name || id).join(', ')}</strong>.`;
+          let msg = '<strong>Bước 1 (Mẫu):</strong> ';
+          if (missingIds.length > 0) msg += `Tick thêm <strong>${missingIds.map(id => db.analytes.find(x => x.id === id)?.name || id).join(', ')}</strong>. `;
+          if (trapIds.length > 0) msg += `Bỏ chất bẫy <strong>${trapIds.map(id => db.analytes.find(x => x.id === id)?.name || id).join(', ')}</strong>.`;
           diffSteps.push(msg);
         }
         if (state.solvent !== sol.solvent && hasErrOrWarn) diffSteps.push(`<strong>Bước 2 (Dung môi):</strong> Đổi sang <strong>"${escapeHtml(getOptionLabel(el('solventSelect'), sol.solvent))}"</strong>.`);
         if (state.column !== sol.column) diffSteps.push(`<strong>Bước 3 (Cột tách):</strong> Đổi sang <strong>"${escapeHtml(getOptionLabel(el('columnSelect'), sol.column))}"</strong>.`);
         if (String(state.length) !== String(sol.length) && hasErrOrWarn) diffSteps.push(`<strong>Chiều dài cột (L):</strong> Chỉnh sang <strong>${escapeHtml(getOptionLabel(el('colLengthSelect'), sol.length))}</strong>.`);
         if (state.mp !== sol.mp && hasErrOrWarn) diffSteps.push(`<strong>Bước 4 (Pha động):</strong> Đổi sang <strong>"${escapeHtml(getOptionLabel(el('mobilePhaseSelect'), sol.mp))}"</strong>.`);
-        if (state.tab === 'gc' && state.tempMode !== sol.tempMode && hasErrOrWarn) diffSteps.push(`<strong>Chế độ nhiệt lò:</strong> Chuyển sang <strong>${sol.tempMode === 'grad' ? 'Gradient nhiệt độ' : 'Đẳng nhiệt'}</strong>.`);
+        if (state.tab === 'gc' && state.tempMode !== sol.tempMode && hasErrOrWarn) diffSteps.push(`<strong>Chế độ lò GC:</strong> Bật <strong>${sol.tempMode === 'grad' ? 'Gradient nhiệt' : 'Đẳng nhiệt'}</strong>.`);
         if (Math.abs(state.s1 - Number(sol.s1)) >= (state.tab === 'gc' ? 18 : 3) && hasErrOrWarn) diffSteps.push(`<strong>Thanh trượt Bước 4:</strong> Chỉnh về khoảng <strong>${sol.s1}${state.tab === 'gc' ? ' °C' : (state.tab === 'hplc' ? '%' : ' mM')}</strong>.`);
-        if (state.load === 'overload') diffSteps.push(`<strong>Lượng mẫu tiêm:</strong> Đưa về <strong>Vừa chuẩn</strong>.`);
+        if (state.load === 'overload') diffSteps.push(`<strong>Lượng tiêm:</strong> Đưa về <strong>Vừa chuẩn</strong>.`);
         if (state.detector !== sol.detector && hasErrOrWarn) diffSteps.push(`<strong>Bước 5 (Đầu dò):</strong> Đổi sang <strong>"${escapeHtml(getOptionLabel(el('detectorSelect'), sol.detector))}"</strong>.`);
 
         const slideHtml = m.slideKnowledge || 'Áp dụng nguyên lý phân bố SP–MP và mốc R ≥ 1.5 trong bộ 3 slide bài giảng.';
@@ -1497,26 +2812,26 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
           return `
             <div class="sync-coach-card">
               <div class="flex-between">
-                <strong>🧭 Đồng bộ chấm bài tập: "${escapeHtml(m.title)}"</strong>
-                <button type="button" data-rerun-sol="1" class="btn btn-primary btn-sm">🔄 Tự chỉnh đúng &amp; Chạy lại bài này</button>
+                <strong>🧭 Hướng dẫn sửa bài: "${escapeHtml(m.title)}"</strong>
+                <button type="button" data-rerun-sol="1" class="btn btn-primary btn-sm">✨ Tự chỉnh chuẩn &amp; Chạy lại</button>
               </div>
               <div style="margin-top:8px;">
-                <strong style="color:var(--status-warn);">1️⃣ Hướng dẫn cách chạy lại từng bước:</strong>
-                ${diffSteps.length > 0 ? `<ul>${diffSteps.map(s => `<li>${s}</li>`).join('')}</ul>` : '<p>Tinh chỉnh nhẹ thanh trượt ở Bước 4 để mọi cặp peak đạt R ≥ 1.5.</p>'}
+                <strong style="color:var(--status-warn);">1️⃣ Cách chỉnh lại từng bước:</strong>
+                ${diffSteps.length > 0 ? `<ul>${diffSteps.map(s => `<li>${s}</li>`).join('')}</ul>` : '<p style="margin:4px 0;">Tinh chỉnh nhẹ thanh trượt ở Bước 4 để mọi cặp peak đạt R ≥ 1.5.</p>'}
               </div>
               <div class="knowledge-split">
-                <div class="knowledge-box"><strong>📘 2️⃣ Lý giải theo Slide bài giảng:</strong><div style="margin-top:4px;color:var(--text-secondary);">${slideHtml}</div></div>
-                <div class="knowledge-box"><strong>🌍 3️⃣ Kiến thức mở rộng ngoài chương trình:</strong><div style="margin-top:4px;color:var(--text-secondary);">${extraHtml}</div></div>
+                <div class="knowledge-box"><strong>📘 2️⃣ Theo Slide bài giảng:</strong><div style="margin-top:4px;color:var(--text-secondary);">${slideHtml}</div></div>
+                <div class="knowledge-box"><strong>🌍 3️⃣ Mở rộng thực tế:</strong><div style="margin-top:4px;color:var(--text-secondary);">${extraHtml}</div></div>
               </div>
             </div>`;
         }
 
         return `
-          <div class="sync-coach-card" style="border-color:var(--status-ok);">
-            <strong style="color:var(--status-ok);">🎯 Hoàn thành chuẩn bài tập: "${escapeHtml(m.title)}" (R ≥ 1.5)</strong>
+          <div class="sync-coach-card">
+            <strong style="color:var(--status-ok);">🎯 Hoàn thành chuẩn: "${escapeHtml(m.title)}" (R ≥ 1.5)</strong>
             <div class="knowledge-split">
-              <div class="knowledge-box"><strong>📘 Kiến thức trong Slide:</strong><div style="margin-top:4px;color:var(--text-secondary);">${slideHtml}</div></div>
-              <div class="knowledge-box"><strong>🌍 Kiến thức mở rộng thực tế:</strong><div style="margin-top:4px;color:var(--text-secondary);">${extraHtml}</div></div>
+              <div class="knowledge-box"><strong>📘 Theo Slide bài giảng:</strong><div style="margin-top:4px;color:var(--text-secondary);">${slideHtml}</div></div>
+              <div class="knowledge-box"><strong>🌍 Mở rộng thực tế:</strong><div style="margin-top:4px;color:var(--text-secondary);">${extraHtml}</div></div>
             </div>
           </div>`;
       }
@@ -1527,12 +2842,33 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
         const hasErr = res.diagnostics.some(d => d.level === 'err'), hasWarn = res.diagnostics.some(d => d.level === 'warn');
         const badge = el('overallStatusBadge');
         badge.className = hasErr ? 'pill pill-err' : (hasWarn ? 'pill pill-warn' : 'pill pill-ok');
-        badge.textContent = hasErr ? '❌ Đang lỗi cấu hình — Xem hướng dẫn sửa bên dưới' : (hasWarn ? '⚠️ Chưa tối ưu (R < 1.5 hoặc bè peak)' : '✅ Đạt chuẩn phòng Lab (R ≥ 1.5)');
+        badge.textContent = hasErr ? '❌ Đang lỗi cấu hình' : (hasWarn ? '⚠️ Chưa tối ưu (R < 1.5)' : '✅ Tách hoàn toàn (R ≥ 1.5)');
 
         const visPeaks = res.peaks.filter(p => p.amp > 0.03);
         el('peakLegend').innerHTML = visPeaks.length === 0
-          ? `<span style="color:var(--text-muted);">Không có peak hiện trên sắc ký đồ.</span>`
+          ? `<span style="color:var(--text-muted);font-size:0.75rem;">Không có peak hiện trên sắc ký đồ.</span>`
           : visPeaks.map((p, idx) => `<span class="legend-item"><span class="legend-dot" style="background:${colors.series[p.colorIdx]};"></span><strong>(${idx + 1}) ${escapeHtml(p.analyte.name)}${p.tR > 15 ? ' (>15p)' : ''}</strong></span>`).join('');
+
+        // Compact inline bar right below chart so user never needs to scroll!
+        const topDiag = res.diagnostics[0];
+        const inlineBar = el('inlineDiagBar');
+        const barLevel = hasErr ? 'err' : (hasWarn ? 'warn' : 'ok');
+        inlineBar.className = `inline-diag-bar ${barLevel}`;
+        inlineBar.innerHTML = `
+          <div style="min-width:0;flex:1;">
+            <strong>${barLevel === 'err' ? '❌' : (barLevel === 'warn' ? '⚠️' : '✅')} ${topDiag ? topDiag.title : 'Sẵn sàng chạy'}</strong>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="inlineOpenDiagBtn" class="btn btn-sm" style="background:var(--bg-surface);">
+              📖 Xem lý do &amp; cách sửa (${res.diagnostics.length})
+            </button>
+            ${(hasErr || hasWarn) && state.activeMission ? `<button type="button" id="inlineAutoFixBtn" class="btn btn-primary btn-sm">✨ Chỉnh chuẩn ngay</button>` : ''}
+          </div>`;
+
+        const openDiagBtn = el('inlineOpenDiagBtn');
+        if (openDiagBtn) openDiagBtn.addEventListener('click', () => setCenterView('diag'));
+        const inlineFixBtn = el('inlineAutoFixBtn');
+        if (inlineFixBtn) inlineFixBtn.addEventListener('click', () => loadMissionPreset(state.activeMission, 'solution', true));
 
         let vIdx = 0;
         el('metricsTableBody').innerHTML = res.peaks.length === 0
@@ -1544,12 +2880,12 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
               let rCell = `<span style="color:var(--text-muted);">— (Peak đầu)</span>`;
               if (p.R_prev != null) {
                 const col = p.R_prev >= 1.5 ? colors.ok : (p.R_prev >= 1.0 ? colors.warn : colors.err);
-                rCell = `<strong class="mono" style="color:${col};">R = ${p.R_prev.toFixed(2)} (${p.R_prev >= 1.5 ? 'Đạt ≥1.5' : 'Chập!'})</strong>`;
+                rCell = `<strong class="mono" style="color:${col};">R = ${p.R_prev.toFixed(2)} (${p.R_prev >= 1.5 ? 'Đạt' : 'Chập!'})</strong>`;
               }
               return `<tr><td><strong>(${vIdx}) ${escapeHtml(p.analyte.name)}</strong></td><td class="mono">${p.tR.toFixed(2)}</td><td class="mono">${p.wb.toFixed(2)}</td><td class="mono">${p.k.toFixed(2)}</td><td class="mono">${p.n.toLocaleString()}</td><td>${rCell}</td></tr>`;
             }).join('');
 
-        el('diagCountBadge').textContent = `${res.diagnostics.length} nhận xét`;
+        el('diagCountBadge').textContent = `(${res.diagnostics.length})`;
         el('diagnosticList').innerHTML = buildMissionSyncCardHtml(res) + res.diagnostics.map(d => `
           <div class="diag-card ${d.level}">
             <strong>${d.level === 'err' ? '❌ Bắt bệnh lỗi sai:' : (d.level === 'warn' ? '💡 Gợi ý chỉnh máy:' : '✅ Chuẩn xác:')} ${d.title}</strong>
@@ -1557,7 +2893,9 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
           </div>`).join('');
 
         const rerunBtn = el('diagnosticList').querySelector('[data-rerun-sol]');
-        if (rerunBtn && state.activeMission) rerunBtn.addEventListener('click', () => loadMissionPreset(state.activeMission, 'solution', true));
+        if (rerunBtn && state.activeMission) rerunBtn.addEventListener('click', () => { setCenterView('chart'); loadMissionPreset(state.activeMission, 'solution', true); });
+
+        updateInstrumentSchematic(res);
         renderQuickChips(res);
       }
 
@@ -1566,13 +2904,21 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
         state.lastResult = window.ChromatoSimulator.run(state.tab, state);
         renderResultsUI(state.lastResult);
         if (state.animFrame) cancelAnimationFrame(state.animFrame);
-        if (!animate) { state.animProgress = 1; drawChromatogram(state.lastResult); return; }
-        state.animProgress = 0; let startTs = null;
+        if (!animate) {
+          state.animProgress = 1;
+          renderColumnBands(state.lastResult, getThemeColors());
+          drawChromatogram(state.lastResult);
+          return;
+        }
+        state.animProgress = 0;
+        let startTs = null;
         function step(ts) {
           if (!startTs) startTs = ts;
-          state.animProgress = Math.min(1, (ts - startTs) / 1300);
+          state.animProgress = Math.min(1, (ts - startTs) / 1350);
+          renderColumnBands(state.lastResult, getThemeColors());
           drawChromatogram(state.lastResult);
-          if (state.animProgress < 1) state.animFrame = requestAnimationFrame(step); else state.animFrame = null;
+          if (state.animProgress < 1) state.animFrame = requestAnimationFrame(step);
+          else { state.animFrame = null; renderColumnBands(state.lastResult, getThemeColors()); }
         }
         state.animFrame = requestAnimationFrame(step);
       }
@@ -1591,8 +2937,8 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
         const bubble = document.createElement('div'); bubble.className = 'msg-bubble';
         if (role === 'user') bubble.textContent = htmlBody;
         else {
-          bubble.innerHTML = `<div style="font-weight:700;margin-bottom:4px;">👨‍🏫 Thầy Giáo AI:</div><div>${htmlBody}</div>
-            ${showAutoFixBtn && state.activeMission ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border-subtle);"><button type="button" class="btn btn-primary btn-sm" data-chat-autofix="1">✨ Tự vặn máy về cấu hình chuẩn</button></div>` : ''}`;
+          bubble.innerHTML = `<div style="font-weight:700;margin-bottom:3px;font-size:0.74rem;color:var(--text-secondary);">👨‍🏫 Thầy Giáo AI</div><div>${htmlBody}</div>
+            ${showAutoFixBtn && state.activeMission ? `<div style="margin-top:8px;padding-top:7px;border-top:1px solid var(--border-subtle);"><button type="button" class="btn btn-primary btn-sm" data-chat-autofix="1">✨ Tự chỉnh máy chuẩn</button></div>` : ''}`;
         }
         row.appendChild(bubble); thread.appendChild(row); thread.scrollTop = thread.scrollHeight;
         const fixBtn = bubble.querySelector('[data-chat-autofix]');
@@ -1604,11 +2950,11 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
         const q = normVN(question);
         const res = state.lastResult, vis = res?.visiblePeaks || [];
         if (/\b(tang cot|giam cot|60\s*m|15\s*m|chieu dai cot)\b/.test(q)) {
-          return `<p><strong>Tại sao phải TĂNG chiều dài cột (lên 60 m) chứ không GIẢM cột khi muốn tách 2 peak chập nhau?</strong></p><ul><li>Tưởng tượng 2 vận động viên chạy tốc độ sát nhau: đường đua quá ngắn (15 m) thì họ về đích cùng lúc → <strong>chập peak</strong>!</li><li>Theo công thức Slide 28: tăng chiều dài cột <code>L</code> làm tăng số đĩa lý thuyết <code>n = L / h</code>, mà độ phân giải tỉ lệ với căn bậc hai chiều dài cột (<code>R ∝ √n ∝ √L</code>). Tăng cột từ 15 m lên 60 m giúp độ phân giải <code>R</code> tăng gấp đôi!</li></ul>`;
+          return `<p><strong>Tại sao phải TĂNG chiều dài cột (lên 60 m) chứ không GIẢM cột khi muốn tách 2 peak chập nhau?</strong></p><ul><li>Giống 2 vận động viên chạy tốc độ sát nhau: đường đua quá ngắn (15 m) thì họ về đích cùng lúc → <strong>chập peak</strong>!</li><li>Theo Slide 28: tăng chiều dài cột <code>L</code> làm tăng số đĩa lý thuyết <code>n = L / h</code>, mà độ phân giải tỉ lệ với căn bậc hai chiều dài cột (<code>R ∝ √n ∝ √L</code>). Tăng cột từ 15 m lên 60 m giúp độ phân giải <code>R</code> tăng gấp đôi!</li></ul>`;
         }
         if (/\b(tinh|cong thuc|so dia|do phan giai)\b/.test(q) && vis.length >= 1) {
           const p1 = vis[0];
-          let out = `<p><strong>Tính trực tiếp từ số liệu trên giản đồ (<code>tM = ${res.tM.toFixed(2)}p</code>):</strong></p><ul><li>Peak 1 (${escapeHtml(p1.analyte.name)}): <code>k₁ = ${p1.k.toFixed(2)}</code>; Số đĩa <code>n₁ = 16(tR₁/wb₁)² = ${p1.n.toLocaleString()} đĩa</code>.</li>`;
+          let out = `<p><strong>Tính trực tiếp từ giản đồ hiện tại (<code>tM = ${res.tM.toFixed(2)}p</code>):</strong></p><ul><li>Peak 1 (${escapeHtml(p1.analyte.name)}): <code>k₁ = ${p1.k.toFixed(2)}</code>; <code>n₁ = 16(tR₁/wb₁)² = ${p1.n.toLocaleString()} đĩa</code>.</li>`;
           if (vis.length >= 2) {
             const p2 = vis[1], R12 = (2 * (p2.tR - p1.tR)) / (p1.wb + p2.wb);
             out += `<li>Độ phân giải cặp 1–2: <code>R = 2(${p2.tR.toFixed(2)} - ${p1.tR.toFixed(2)}) / (${p1.wb.toFixed(2)} + ${p2.wb.toFixed(2)}) = ${R12.toFixed(2)}</code>.</li>`;
@@ -1629,13 +2975,13 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
           return;
         }
 
-        const loadingBubble = appendChatMessage('ai', '<p style="color:var(--text-muted);">⏳ Thầy Gemini đang đọc sắc ký đồ để trả lời...</p>');
+        const loadingBubble = appendChatMessage('ai', '<p style="color:var(--text-muted);">⏳ Đang phân tích sơ đồ máy &amp; sắc ký đồ...</p>');
         el('sendChatBtn').disabled = true;
         try {
           const res = await window.GeminiService.askLiveTutor({ question: q, liveStateText: buildLiveStateText(), chatHistory: state.chatHistory, attachedImage: state.uploadedImage });
           refreshApiBadges();
           state.chatHistory.push({ role: 'model', text: res.text });
-          loadingBubble.innerHTML = `<div class="flex-between" style="margin-bottom:4px;"><strong>👨‍🏫 Thầy Giáo Gemini (${escapeHtml(res.modelUsed)}):</strong><span class="mono" style="font-size:0.72rem;color:var(--text-muted);">~${res.tokensUsed} tokens</span></div><div>${window.GeminiService.formatMarkdownToHtml(res.text)}</div>`;
+          loadingBubble.innerHTML = `<div class="flex-between" style="margin-bottom:4px;font-size:0.73rem;color:var(--text-secondary);"><strong>👨‍🏫 Gemini (${escapeHtml(res.modelUsed)})</strong><span class="mono">~${res.tokensUsed} tok</span></div><div>${window.GeminiService.formatMarkdownToHtml(res.text)}</div>`;
         } catch (err) {
           loadingBubble.innerHTML = `<div style="color:var(--status-warn);font-weight:600;margin-bottom:6px;">⚠️ ${escapeHtml(err.message)}</div><div>${offlineTutorFallback(q)}</div>`;
         } finally { el('sendChatBtn').disabled = false; }
@@ -1644,15 +2990,22 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
       function renderQuickChips(res) {
         const hasIssues = res.diagnostics.some(d => d.level !== 'ok');
         const chips = hasIssues
-          ? ['Tại sao giản đồ hiện tại bị lỗi / chập peak?', 'Tại sao phải tăng cột lên 60 m mà không giảm cột?', 'Giải mẫu cách tính R, k và số đĩa n của giản đồ này!']
-          : ['Giải thích thứ tự ra khỏi cột của các chất đang chạy?', 'Tại sao tăng chiều dài cột lên 60 m lại tăng độ phân giải R?', 'Giải chi tiết cách tính R, k, số đĩa n của giản đồ này!'];
-        el('tutorQuickChips').innerHTML = chips.map(c => `<button type="button" class="chip-btn" data-q="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
+          ? ['Sao giản đồ đang bị lỗi?', 'Sao tăng cột lên 60m?', 'Tính R, k, n mẫu!']
+          : ['Thứ tự ra khỏi cột?', 'Sao tăng cột lên 60m tăng R?', 'Tính R, k, n mẫu!'];
+        const fullMap = {
+          'Sao giản đồ đang bị lỗi?': 'Tại sao giản đồ hiện tại bị lỗi / chập peak và cách chỉnh lại?',
+          'Sao tăng cột lên 60m?': 'Tại sao phải tăng cột lên 60 m mà không giảm cột?',
+          'Sao tăng cột lên 60m tăng R?': 'Tại sao tăng chiều dài cột lên 60 m lại tăng độ phân giải R?',
+          'Thứ tự ra khỏi cột?': 'Giải thích thứ tự ra khỏi cột của các chất đang chạy?',
+          'Tính R, k, n mẫu!': 'Giải chi tiết cách tính R, k, số đĩa n của giản đồ này!'
+        };
+        el('tutorQuickChips').innerHTML = chips.map(c => `<button type="button" class="chip-btn" data-q="${escapeHtml(fullMap[c] || c)}">${escapeHtml(c)}</button>`).join('');
         el('tutorQuickChips').querySelectorAll('[data-q]').forEach(btn => btn.addEventListener('click', () => handleAskQuestion(btn.getAttribute('data-q'))));
       }
 
       function resetChatGreeting() {
         state.chatHistory = []; el('tutorChatHistory').innerHTML = '';
-        appendChatMessage('ai', `<p>Chào em! Thầy đang quan sát trực tiếp <strong>${escapeHtml(window.LAB_DB[state.tab].label)}</strong>. Em có thể chạy thử các bài tập hoặc hỏi bất kỳ câu hỏi nào ngay tại đây!</p>`);
+        appendChatMessage('ai', `<p>Chào em! Thầy đang quan sát trực tiếp <strong>${escapeHtml(window.LAB_DB[state.tab].label)}</strong> ngay bên cạnh. Em vặn thử thông số hoặc hỏi bất kỳ câu nào nhé!</p>`);
       }
 
       function ensureAnalyteInTabDb(tab, itemObj) {
@@ -1666,15 +3019,17 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
         const idx = db.missions.findIndex(m => m.id === 'uploaded_ex');
         if (idx >= 0) db.missions[idx] = customMission; else db.missions.unshift(customMission);
         switchTab(targetTab, true);
+        setLeftTab('controls');
+        setCenterView('chart');
         loadMissionPreset(customMission, runMode === 'solution' ? 'solution' : 'bugDemo', true);
         resetChatGreeting();
-        appendChatMessage('ai', `<p>Đã đồng bộ bài <strong>"${escapeHtml(customMission.title)}"</strong> vào <strong>${escapeHtml(db.label)}</strong>!</p>`, runMode === 'practice');
+        appendChatMessage('ai', `<p>Đã đồng bộ bài <strong>"${escapeHtml(customMission.title)}"</strong> vào <strong>${escapeHtml(db.label)}</strong>! Em nhìn sơ đồ dòng chảy ở giữa để xem trạng thái từng bộ phận nhé.</p>`, runMode === 'practice');
       }
 
       function syncOfflineExercise(rawText, runMode) {
         const norm = normVN(rawText);
         let targetTab = /\b(hplc|pha dao|pha thuong|c18|aflatoxin|paraben|fructose|sucrose)\b/.test(norm) ? 'hplc' : (/\b(ic|trao doi ion|sac ky ion|cation|anion|na\+|k\+|ca2\+|cl\-|f\-|no3|so4|po4|br\-|fluoride|nitrate|sulfate)\b/.test(norm) ? 'ic' : 'gc');
-        const shortTitle = (rawText.split(/\r?\n/)[0] || 'Bài tập tải lên').slice(0, 68);
+        const shortTitle = (rawText.split(/\r?\n/)[0] || 'Bài tập tải lên').slice(0, 62);
         const secMatches = [...rawText.matchAll(/(\d+(?:[\.,]\d+)?)\s*(giây|giay|s\b|phút|phut|min)/gi)];
         const colLenMatch = rawText.match(/(?:chiều dài cột|chieu dai cot|cột dài|L\s*=)\s*(\d+(?:[\.,]\d+)?)\s*(m\b|cm\b|mm\b)/i);
 
@@ -1684,9 +3039,9 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
           const L_m = colLenMatch ? parseFloat(colLenMatch[1].replace(',', '.')) : 60, snapLen = L_m >= 45 ? 60 : 30;
           const R_ex = (2 * (tRB_o.rawNum - tRA_o.rawNum)) / (wA_o.rawNum + wB_o.rawNum), nA_ex = 16 * Math.pow(tRA_o.rawNum / wA_o.rawNum, 2), hA_mm = (L_m * 1000) / nA_ex;
           ensureAnalyteInTabDb('gc', { id: 'upl_b', name: `📌 Chất B (${tRB_o.rawNum} ${tRB_o.unitLabel})`, tag: `wb = ${wB_o.rawNum} ${wB_o.unitLabel}`, type: 'volatile', bp: 124, polarity: 0.45, fid: 0.95, exactSpec: { baseTrMin: Math.min(14.2, tRB_o.minVal), baseWbMin: Math.max(0.08, wB_o.minVal), refTemp: 100, refLen: snapLen, refU: 28 } });
-          ensureAnalyteInTabDb('gc', { id: 'upl_a', name: `📌 Chất A (${tRA_o.rawNum} ${tRA_o.unitLabel})`, tag: `wb = ${wA_o.rawNum} ${wA_o.unitLabel}`, type: 'volatile', bp: 115, polarity: 0.45, fid: 0.95, exactSpec: { baseTrMin: Math.min(13.2, tRA_o.minVal), baseWbMin: Math.max(0.08, wA_o.minVal), refTemp: 100, refLen: snapLen, refU: 28 } });
+          ensureAnalyteInTabDb('gc', { id: 'upl_a', name: `📌 Chất A (${tRA_o.rawNum} ${tRA_o.unitLabel})`, tag: `wb = ${wA_o.rawNum} ${wB_o.unitLabel}`, type: 'volatile', bp: 115, polarity: 0.45, fid: 0.95, exactSpec: { baseTrMin: Math.min(13.2, tRA_o.minVal), baseWbMin: Math.max(0.08, wA_o.minVal), refTemp: 100, refLen: snapLen, refU: 28 } });
           return registerAndActivateUploadedMission('gc', {
-            id: 'uploaded_ex', shortLabel: 'Bài định lượng vừa tải', title: `📌 [Đề tải lên] ${shortTitle}`,
+            id: 'uploaded_ex', shortLabel: 'Bài định lượng vừa tải', title: `📌 ${shortTitle}`,
             guideHtml: `<strong>Quy trình chuẩn:</strong> Chất A & B | Dung môi Acetone | Cột OV-17 (${snapLen} m) | Lò 100°C, He 28 cm/s | Đầu dò FID.`,
             quantHtml: `<strong>📐 Lời giải tự động:</strong> R = <strong>${R_ex.toFixed(2)}</strong> (${R_ex >= 1.5 ? 'Tách hoàn toàn' : 'Chưa tách hoàn toàn'}) | nA = <strong>${Math.round(nA_ex).toLocaleString()} đĩa</strong> | hA = <strong>${hA_mm.toFixed(2)} mm</strong>`,
             solution: { analytes: ['upl_a', 'upl_b'], solvent: 'acetone', column: 'ov17', length: snapLen, mp: 'he', tempMode: 'iso', s1: 100, s2: 28, load: 'normal', detector: 'fid' },
@@ -1696,8 +3051,8 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
 
         if (targetTab === 'hplc') {
           return registerAndActivateUploadedMission('hplc', {
-            id: 'uploaded_ex', shortLabel: 'Bài HPLC vừa tải', title: `📌 [Đề tải lên] ${shortTitle}`,
-            guideHtml: `<strong>Cách vận hành chuẩn HPLC:</strong> Chọn Aflatoxin B1, Methyl & Propyl paraben | Cột C18 (150 mm) | ACN + Đệm (42%) | Đầu dò UV-Vis hoặc LC-MS.`,
+            id: 'uploaded_ex', shortLabel: 'Bài HPLC vừa tải', title: `📌 ${shortTitle}`,
+            guideHtml: `<strong>Cách vận hành chuẩn HPLC:</strong> Aflatoxin B1, Methyl & Propyl paraben | Cột C18 (150 mm) | ACN + Đệm (42%) | Đầu dò UV-Vis.`,
             solution: { analytes: ['m_paraben', 'aflatoxin', 'p_paraben'], solvent: 'meoh_h2o', column: 'c18', length: 150, mp: 'acn_buf', tempMode: 'iso', s1: 42, s2: 10, load: 'normal', detector: 'uv' },
             bugDemo: { analytes: ['m_paraben', 'aflatoxin', 'p_paraben'], solvent: 'hexane_lc', column: 'silica', length: 100, mp: 'acn_buf', tempMode: 'iso', s1: 80, s2: 20, load: 'overload', detector: 'fld' }
           }, runMode);
@@ -1707,7 +3062,7 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
           ensureAnalyteInTabDb('ic', { id: 'ext_br', name: '📌 Ion Bromide Br⁻ (1-)', tag: 'Anion 1-', charge: -1, affinity: 3.1, cond: 0.90, uv: 0.25 });
           ensureAnalyteInTabDb('ic', { id: 'ext_po4', name: '📌 Ion Phosphate PO₄³⁻', tag: 'Anion đa điện tích', charge: -2, affinity: 4.7, cond: 0.93, uv: 0.0 });
           return registerAndActivateUploadedMission('ic', {
-            id: 'uploaded_ex', shortLabel: 'Bài IC vừa tải', title: `📌 [Đề tải lên] ${shortTitle}`,
+            id: 'uploaded_ex', shortLabel: 'Bài IC vừa tải', title: `📌 ${shortTitle}`,
             guideHtml: `<strong>Cách vận hành chuẩn IC:</strong> 6 Anion | Nước siêu tinh khiết | Cột Anionit Base Mạnh (250 mm) | Đệm Na₂CO₃/NaHCO₃ (4 mM) | Đầu dò Độ dẫn điện.`,
             solution: { analytes: ['f', 'cl', 'ext_br', 'no3', 'ext_po4', 'so4'], solvent: 'di_water', column: 'sax', length: 250, mp: 'carb', tempMode: 'iso', s1: 4, s2: 10, load: 'normal', detector: 'cond' },
             bugDemo: { analytes: ['f', 'cl', 'ext_br', 'no3', 'ext_po4', 'so4'], solvent: 'tap_water', column: 'scx', length: 150, mp: 'hno3', tempMode: 'iso', s1: 12, s2: 18, load: 'normal', detector: 'uv_ic' }
@@ -1724,7 +3079,7 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
         for (let i = q5.length - 1; i >= 0; i--) ensureAnalyteInTabDb('gc', q5[i]);
         const ids = q5.map(x => x.id);
         registerAndActivateUploadedMission('gc', {
-          id: 'uploaded_ex', shortLabel: 'Đề thi Câu 5 (9 chất GC)', title: `📌 [Đề tải lên] ${shortTitle}`,
+          id: 'uploaded_ex', shortLabel: 'Đề thi Câu 5 (9 chất GC)', title: `📌 ${shortTitle}`,
           guideHtml: `<strong>Cách vận hành chuẩn tách cụm 1–5:</strong> Cột Carbowax (60 m) | Gradient nhiệt độ khởi đầu thấp 60 °C | Đầu dò FID.`,
           solution: { analytes: ids, solvent: 'none', column: 'carbowax', length: 60, mp: 'he', tempMode: 'grad', s1: 60, s2: 26, load: 'normal', detector: 'fid' },
           bugDemo: { analytes: ids, solvent: 'none', column: 'ov1', length: 15, mp: 'he', tempMode: 'iso', s1: 165, s2: 34, load: 'normal', detector: 'fid' }
@@ -1733,9 +3088,9 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
 
       async function handleSyncUploadedExercise(runMode = 'practice') {
         const rawText = el('exerciseTextarea').value.trim();
-        if (!rawText && !state.uploadedImage) { el('parseFeedbackText').textContent = '⚠️ Hãy nhập đề bài hoặc tải ảnh đề lên trước nhé!'; return; }
+        if (!rawText && !state.uploadedImage) { el('parseFeedbackText').textContent = '⚠️ Hãy nhập đề bài hoặc chọn ảnh đề trước nhé!'; return; }
         if (window.GeminiService.getApiKey()) {
-          el('parseFeedbackText').textContent = '⏳ Gemini AI đang đọc đề và đồng bộ...';
+          el('parseFeedbackText').textContent = '⏳ Gemini đang đọc đề & đồng bộ...';
           try {
             const { parsed, modelUsed } = await window.GeminiService.parseExerciseMultimodal({ rawText, imageObj: state.uploadedImage });
             refreshApiBadges();
@@ -1753,10 +3108,10 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
               slideKnowledge: window.GeminiService.formatMarkdownToHtml(parsed.slideKnowledge || ''),
               extraKnowledge: window.GeminiService.formatMarkdownToHtml(parsed.extraKnowledge || '')
             }, runMode);
-            el('parseFeedbackText').textContent = `✅ Gemini (${modelUsed}) đã đồng bộ thành công!`;
+            el('parseFeedbackText').textContent = `✅ Đã đồng bộ bằng ${modelUsed}!`;
             return;
           } catch (err) {
-            el('parseFeedbackText').textContent = `⚠️ ${err.message} — Đã đồng bộ bằng chế độ Offline!`;
+            el('parseFeedbackText').textContent = `⚠️ ${err.message} — Đã chuyển sang bộ đọc Offline!`;
           }
         }
         syncOfflineExercise(rawText || 'Bài tập tải lên', runMode);
@@ -1764,14 +3119,62 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
 
       document.addEventListener('DOMContentLoaded', () => {
         initThemeAndApiUI();
+
+        // Top mode tabs
         ['gc', 'hplc', 'ic'].forEach(m => el(`tab_${m}`).addEventListener('click', () => { switchTab(m); resetChatGreeting(); }));
-        el('toggleUploadBtn').addEventListener('click', () => { const h = el('uploadBody').classList.toggle('hidden'); el('toggleUploadBtn').textContent = h ? 'Mở khung tải bài ▼' : 'Thu gọn ▲'; });
-        document.querySelectorAll('[data-sample-ex]').forEach(btn => btn.addEventListener('click', () => { const k = btn.getAttribute('data-sample-ex'); el('exerciseTextarea').value = window.SAMPLE_EXERCISES[k]; handleSyncUploadedExercise('practice'); }));
+
+        // Left segmented tabs & quick jump buttons
+        document.querySelectorAll('[data-left-tab]').forEach(btn => btn.addEventListener('click', () => setLeftTab(btn.getAttribute('data-left-tab'))));
+        el('quickOpenUploadBtn').addEventListener('click', () => setLeftTab('upload'));
+        el('quickSopJumpBtn').addEventListener('click', () => setLeftTab('sop'));
+
+        // Center result sub-view tabs
+        document.querySelectorAll('[data-center-view]').forEach(btn => btn.addEventListener('click', () => setCenterView(btn.getAttribute('data-center-view'))));
+
+        // Interactive Machine Schematic click-to-focus
+        document.querySelectorAll('[data-focus-step]').forEach(node => {
+          node.addEventListener('click', () => focusControlStep(node.getAttribute('data-focus-step')));
+        });
+
+        // Interactive Chromatogram Hover Crosshair
+        const canvas = el('chromCanvas'), tip = el('canvasHoverBox');
+        canvas.addEventListener('mousemove', e => {
+          const r = canvas.getBoundingClientRect();
+          const padL = 44, padR = 16, plotW = r.width - padL - padR;
+          const x = e.clientX - r.left;
+          if (x < padL || x > padL + plotW || !state.lastResult) {
+            state.hoverTimeMin = null; tip.classList.add('hidden'); drawChromatogram(state.lastResult); return;
+          }
+          const t = ((x - padL) / plotW) * 15.0;
+          state.hoverTimeMin = t;
+          const near = (state.lastResult.visiblePeaks || []).find(p => Math.abs(p.tR - t) <= Math.max(0.28, p.wb * 0.65));
+          tip.textContent = near
+            ? `t = ${t.toFixed(2)}p • ${near.analyte.name} (tR=${near.tR.toFixed(2)}p, n=${near.n.toLocaleString()}${near.R_prev != null ? `, R=${near.R_prev.toFixed(2)}` : ''})`
+            : `t = ${t.toFixed(2)} phút`;
+          tip.classList.remove('hidden');
+          drawChromatogram(state.lastResult);
+        });
+        canvas.addEventListener('mouseleave', () => {
+          state.hoverTimeMin = null; tip.classList.add('hidden');
+          if (state.lastResult) drawChromatogram(state.lastResult);
+        });
+
+        // Upload & Sample Exercise handlers
+        document.querySelectorAll('[data-sample-ex]').forEach(btn => btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-sample-ex');
+          el('exerciseTextarea').value = window.SAMPLE_EXERCISES[k];
+          handleSyncUploadedExercise('practice');
+        }));
         el('exerciseFileInput').addEventListener('change', e => {
           const file = e.target.files?.[0]; if (!file) return;
           const reader = new FileReader();
           if (file.type.startsWith('image/')) {
-            reader.onload = ev => { const d = String(ev.target.result || ''); state.uploadedImage = { base64: d.split(',')[1] || '', mimeType: file.type, dataUrl: d, fileName: file.name }; el('uploadedImageEl').src = d; el('uploadedImageWrap').classList.remove('hidden'); el('uploaderSplit').classList.add('has-image'); };
+            reader.onload = ev => {
+              const d = String(ev.target.result || '');
+              state.uploadedImage = { base64: d.split(',')[1] || '', mimeType: file.type, dataUrl: d, fileName: file.name };
+              el('uploadedImageEl').src = d;
+              el('uploadedImageWrap').classList.remove('hidden');
+            };
             reader.readAsDataURL(file);
           } else {
             reader.onload = ev => { el('exerciseTextarea').value = String(ev.target.result || ''); handleSyncUploadedExercise('practice'); };
@@ -1779,18 +3182,37 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
           }
           e.target.value = '';
         });
-        el('closeImgPreviewBtn').addEventListener('click', () => { state.uploadedImage = null; el('uploadedImageWrap').classList.add('hidden'); el('uploaderSplit').classList.remove('has-image'); });
+        el('closeImgPreviewBtn').addEventListener('click', () => { state.uploadedImage = null; el('uploadedImageWrap').classList.add('hidden'); });
         el('syncPracticeBtn').addEventListener('click', () => handleSyncUploadedExercise('practice'));
         el('syncSolveBtn').addEventListener('click', () => handleSyncUploadedExercise('solution'));
-        el('missionSelect').addEventListener('change', () => { const m = window.LAB_DB[state.tab].missions.find(x => x.id === el('missionSelect').value); if (m) loadMissionPreset(m, 'solution', true); });
-        el('applySolutionBtn').addEventListener('click', () => { if (state.activeMission) loadMissionPreset(state.activeMission, 'solution', true); });
-        el('injectBugBtn').addEventListener('click', () => { if (state.activeMission) loadMissionPreset(state.activeMission, 'bugDemo', true); });
+
+        // SOP & Control listeners
+        el('missionSelect').addEventListener('change', () => {
+          const m = window.LAB_DB[state.tab].missions.find(x => x.id === el('missionSelect').value);
+          if (m) loadMissionPreset(m, 'solution', true);
+        });
+        el('applySolutionBtn').addEventListener('click', () => { if (state.activeMission) { setLeftTab('controls'); loadMissionPreset(state.activeMission, 'solution', true); } });
+        el('injectBugBtn').addEventListener('click', () => { if (state.activeMission) { setLeftTab('controls'); loadMissionPreset(state.activeMission, 'bugDemo', true); } });
         el('clearAnalytesBtn').addEventListener('click', () => { state.selectedAnalytes.clear(); renderAnalyteCheckboxes(); evaluateAndDraw(false); });
-        el('runBtn').addEventListener('click', () => evaluateAndDraw(true));
-        ['solventSelect', 'columnSelect', 'colLengthSelect', 'mobilePhaseSelect', 'gcTempModeSelect', 'loadSelect', 'detectorSelect'].forEach(id => el(id).addEventListener('change', () => { updateDynamicControlLabels(); evaluateAndDraw(false); }));
-        ['slider1', 'slider2'].forEach(id => el(id).addEventListener('input', () => { updateDynamicControlLabels(); evaluateAndDraw(false); }));
-        el('tutorForm').addEventListener('submit', e => { e.preventDefault(); const v = el('tutorInput').value.trim(); if (!v) return; el('tutorInput').value = ''; handleAskQuestion(v); });
+        el('runBtn').addEventListener('click', () => { setCenterView('chart'); evaluateAndDraw(true); });
+
+        ['solventSelect', 'columnSelect', 'colLengthSelect', 'mobilePhaseSelect', 'gcTempModeSelect', 'loadSelect', 'detectorSelect'].forEach(id =>
+          el(id).addEventListener('change', () => { updateDynamicControlLabels(); evaluateAndDraw(false); })
+        );
+        ['slider1', 'slider2'].forEach(id =>
+          el(id).addEventListener('input', () => { updateDynamicControlLabels(); evaluateAndDraw(false); })
+        );
+
+        // Chat
+        el('tutorForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const v = el('tutorInput').value.trim();
+          if (!v) return;
+          el('tutorInput').value = '';
+          handleAskQuestion(v);
+        });
         el('clearChatBtn').addEventListener('click', resetChatGreeting);
+
         new ResizeObserver(() => { if (state.lastResult) drawChromatogram(state.lastResult); }).observe(el('chromCanvas'));
 
         switchTab('gc');
@@ -1798,5 +3220,372 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
       });
     })();
   </script>
+  <script>
+    window.DEFAULT_FIREBASE_CONFIG = null; // Chủ phòng Lab có thể dán firebaseConfig vào đây hoặc trong Bảng Quản Trị
+
+    window.AuthMonitor = (function () {
+      const OWNER_EMAILS = ['quocduan147@gmail.com'];
+      const DEFAULT_ADMIN_PIN = '1470';
+      const LS_SESSION = 'sacky_user_session_v1';
+      const LS_VISITORS = 'sacky_visitors_log_v1';
+      const LS_SETTINGS = 'sacky_admin_settings_v1';
+      const LS_FB_CFG = 'sacky_firebase_cfg_v1';
+
+      let currentUser = null;
+      let fbDb = null;
+      let fbAuth = null;
+      let fbModules = null;
+      let visitorsCache = [];
+
+      function getSettings() {
+        try { return JSON.parse(localStorage.getItem(LS_SETTINGS) || '{"requireApproval":false}'); }
+        catch (_) { return { requireApproval: false }; }
+      }
+      function saveSettings(s) {
+        try { localStorage.setItem(LS_SETTINGS, JSON.stringify(s)); } catch (_) {}
+      }
+
+      function getLocalVisitors() {
+        try { return JSON.parse(localStorage.getItem(LS_VISITORS) || '[]'); } catch (_) { return []; }
+      }
+      function saveLocalVisitors(list) {
+        try { localStorage.setItem(LS_VISITORS, JSON.stringify(list)); } catch (_) {}
+      }
+
+      function getFirebaseConfig() {
+        if (window.DEFAULT_FIREBASE_CONFIG && window.DEFAULT_FIREBASE_CONFIG.apiKey) return window.DEFAULT_FIREBASE_CONFIG;
+        try {
+          const raw = localStorage.getItem(LS_FB_CFG);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          return parsed && parsed.apiKey ? parsed : null;
+        } catch (_) { return null; }
+      }
+
+      function parseLooseConfig(str) {
+        const s = String(str || '').trim();
+        if (!s) return null;
+        try { return JSON.parse(s); } catch (_) {}
+        const pick = k => { const m = s.match(new RegExp(k + '\\s*:\\s*["\']([^"\']+)["\']')); return m ? m[1] : ''; };
+        const apiKey = pick('apiKey'), projectId = pick('projectId'), authDomain = pick('authDomain') || (projectId ? `${projectId}.firebaseapp.com` : '');
+        if (!apiKey || !projectId) throw new Error('Thiếu apiKey hoặc projectId trong đoạn cấu hình Firebase.');
+        return { apiKey, authDomain, projectId, appId: pick('appId') };
+      }
+
+      async function initFirebaseIfConfigured() {
+        const cfg = getFirebaseConfig();
+        if (!cfg) return false;
+        try {
+          const appMod = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js');
+          const authMod = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js');
+          const fsMod = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');
+          const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(cfg);
+          fbAuth = authMod.getAuth(app);
+          fbDb = fsMod.getFirestore(app);
+          fbModules = { authMod, fsMod };
+          const badge = document.getElementById('cloudSyncBadge');
+          if (badge) badge.textContent = `🟢 Đang đồng bộ trực tiếp trên Google Cloud (${cfg.projectId}) — Giám sát mọi thiết bị thời gian thực!`;
+
+          // Real-time listener for visitors collection
+          fsMod.onSnapshot(fsMod.collection(fbDb, 'sacky_visitors'), snap => {
+            const rows = [];
+            snap.forEach(d => rows.push(d.data()));
+            rows.sort((a, b) => (b.lastSeenTs || 0) - (a.lastSeenTs || 0));
+            visitorsCache = rows;
+            renderVisitorTable();
+            // If current user was blocked remotely, kick out immediately
+            if (currentUser && !isOwner(currentUser.email)) {
+              const me = rows.find(r => r.email === currentUser.email);
+              if (me && me.status === 'blocked') forceKick('Tài khoản của bạn đã bị Chủ phòng Lab tạm khóa quyền truy cập.');
+              else if (me && me.status === 'pending') forceKick('⏳ Tài khoản của bạn đang chờ Chủ phòng Lab (Quốc Duẩn) bấm Duyệt.');
+            }
+          });
+          return true;
+        } catch (err) {
+          console.warn('Firebase init error:', err);
+          return false;
+        }
+      }
+
+      function isOwner(email) {
+        return OWNER_EMAILS.includes(String(email || '').trim().toLowerCase());
+      }
+
+      function forceKick(msg) {
+        currentUser = null;
+        try { localStorage.removeItem(LS_SESSION); } catch (_) {}
+        document.getElementById('authGateOverlay').classList.remove('hidden');
+        document.getElementById('loginStatusMsg').textContent = msg;
+        refreshTopbarAuthUI();
+      }
+
+      async function recordLogin(userObj) {
+        const email = userObj.email.toLowerCase().trim();
+        const nowIso = new Date().toLocaleString('vi-VN');
+        const nowTs = Date.now();
+        const owner = isOwner(email);
+        const settings = getSettings();
+
+        // Update local log
+        const local = getLocalVisitors();
+        let entry = local.find(x => x.email === email);
+        if (!entry) {
+          entry = {
+            email,
+            name: userObj.name,
+            photo: userObj.photo || '',
+            visits: 1,
+            chats: 0,
+            lastSeen: nowIso,
+            lastSeenTs: nowTs,
+            status: owner ? 'approved' : (settings.requireApproval ? 'pending' : 'approved')
+          };
+          local.unshift(entry);
+        } else {
+          entry.name = userObj.name || entry.name;
+          entry.visits = (entry.visits || 0) + 1;
+          entry.lastSeen = nowIso;
+          entry.lastSeenTs = nowTs;
+        }
+        saveLocalVisitors(local);
+        if (!fbDb) visitorsCache = local;
+
+        // Sync to Cloud Firestore if enabled
+        if (fbDb && fbModules) {
+          try {
+            const { doc, getDoc, setDoc } = fbModules.fsMod;
+            const ref = doc(fbDb, 'sacky_visitors', email);
+            const snap = await getDoc(ref);
+            if (snap.exists()) {
+              const old = snap.data();
+              entry = { ...old, name: userObj.name || old.name, photo: userObj.photo || old.photo || '', visits: (old.visits || 0) + 1, lastSeen: nowIso, lastSeenTs: nowTs };
+            }
+            await setDoc(ref, entry, { merge: true });
+          } catch (_) {}
+        }
+
+        if (!owner && entry.status === 'blocked') {
+          throw new Error('🚫 Email này đã bị Chủ phòng Lab chặn truy cập.');
+        }
+        if (!owner && entry.status === 'pending') {
+          throw new Error('⏳ Yêu cầu đăng nhập của bạn đã gửi tới Chủ phòng Lab (Quốc Duẩn). Vui lòng chờ duyệt!');
+        }
+
+        currentUser = { name: entry.name, email, photo: entry.photo || '', isAdmin: owner };
+        try { localStorage.setItem(LS_SESSION, JSON.stringify(currentUser)); } catch (_) {}
+        document.getElementById('authGateOverlay').classList.add('hidden');
+        refreshTopbarAuthUI();
+        renderVisitorTable();
+      }
+
+      async function incrementChatCount() {
+        if (!currentUser) return;
+        const email = currentUser.email;
+        const local = getLocalVisitors();
+        const it = local.find(x => x.email === email);
+        if (it) { it.chats = (it.chats || 0) + 1; saveLocalVisitors(local); }
+        if (fbDb && fbModules) {
+          try {
+            const { doc, getDoc, setDoc } = fbModules.fsMod;
+            const ref = doc(fbDb, 'sacky_visitors', email);
+            const snap = await getDoc(ref);
+            const cur = snap.exists() ? (snap.data().chats || 0) : 0;
+            await setDoc(ref, { chats: cur + 1, lastSeen: new Date().toLocaleString('vi-VN'), lastSeenTs: Date.now() }, { merge: true });
+          } catch (_) {}
+        } else {
+          visitorsCache = local;
+          renderVisitorTable();
+        }
+      }
+
+      async function setVisitorStatus(email, newStatus) {
+        const local = getLocalVisitors();
+        const it = local.find(x => x.email === email);
+        if (it) { it.status = newStatus; saveLocalVisitors(local); }
+        if (fbDb && fbModules) {
+          try {
+            const { doc, setDoc } = fbModules.fsMod;
+            await setDoc(doc(fbDb, 'sacky_visitors', email), { status: newStatus }, { merge: true });
+          } catch (_) {}
+        } else {
+          visitorsCache = local;
+          renderVisitorTable();
+        }
+      }
+
+      function renderVisitorTable() {
+        const list = fbDb ? visitorsCache : getLocalVisitors();
+        const countEl = document.getElementById('visitorCountSpan');
+        if (countEl) countEl.textContent = String(list.length);
+        const tbody = document.getElementById('visitorTableBody');
+        if (!tbody) return;
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">Chưa có lượt đăng nhập nào.</td></tr>';
+          return;
+        }
+        const esc = window.GeminiService.escapeHtml;
+        tbody.innerHTML = list.map(v => {
+          const owner = isOwner(v.email);
+          const badge = owner
+            ? '<span class="pill pill-ok">👑 Chủ Lab</span>'
+            : (v.status === 'blocked'
+                ? '<span class="pill pill-err">🚫 Đã chặn</span>'
+                : (v.status === 'pending' ? '<span class="pill pill-warn">⏳ Chờ duyệt</span>' : '<span class="pill pill-ok">🟢 Đang cho phép</span>'));
+          const actions = owner ? '' : `
+            ${v.status !== 'approved' ? `<button type="button" class="btn btn-soft-accent btn-sm" data-v-act="approved" data-v-email="${esc(v.email)}">✅ Duyệt</button>` : ''}
+            ${v.status !== 'blocked' ? `<button type="button" class="btn btn-ghost btn-sm" style="color:var(--status-err);" data-v-act="blocked" data-v-email="${esc(v.email)}">🚫 Chặn</button>` : ''}
+          `;
+          return `<tr class="${v.status === 'blocked' ? 'visitor-row-blocked' : ''}">
+            <td><strong>${esc(v.name || 'Khách')}</strong></td>
+            <td class="mono" style="font-size:0.74rem;">${esc(v.email)}</td>
+            <td class="mono" style="font-size:0.73rem;">${esc(v.lastSeen || '')}</td>
+            <td class="mono">${v.visits || 1} lần • ${v.chats || 0} câu AI</td>
+            <td><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${badge}${actions}</div></td>
+          </tr>`;
+        }).join('');
+
+        tbody.querySelectorAll('[data-v-act]').forEach(btn => {
+          btn.addEventListener('click', () => setVisitorStatus(btn.getAttribute('data-v-email'), btn.getAttribute('data-v-act')));
+        });
+      }
+
+      function refreshTopbarAuthUI() {
+        const chip = document.getElementById('currentUserChip');
+        const adminBtn = document.getElementById('openAdminBtn');
+        if (!currentUser) {
+          chip.classList.add('hidden');
+          adminBtn.classList.add('hidden');
+          return;
+        }
+        chip.classList.remove('hidden');
+        document.getElementById('currentUserName').textContent = currentUser.name.slice(0, 18);
+        document.getElementById('currentUserAvatar').textContent = (currentUser.name || 'U').trim().charAt(0).toUpperCase();
+        adminBtn.classList.toggle('hidden', !currentUser.isAdmin);
+      }
+
+      function bindEvents() {
+        const emailInp = document.getElementById('loginEmailInput');
+        const pinWrap = document.getElementById('adminPinWrap');
+        emailInp.addEventListener('input', () => {
+          const wantAdmin = isOwner(emailInp.value) && !fbAuth;
+          pinWrap.classList.toggle('hidden', !wantAdmin);
+        });
+
+        document.getElementById('quickLoginForm').addEventListener('submit', async e => {
+          e.preventDefault();
+          const name = document.getElementById('loginNameInput').value.trim();
+          const email = emailInp.value.trim().toLowerCase();
+          const statusMsg = document.getElementById('loginStatusMsg');
+          statusMsg.textContent = '';
+          if (isOwner(email) && !fbAuth) {
+            const pin = document.getElementById('loginAdminPinInput').value.trim();
+            if (pin !== DEFAULT_ADMIN_PIN) {
+              statusMsg.textContent = '⚠️ Đây là Gmail Chủ phòng Lab — vui lòng nhập đúng mã PIN Admin (mặc định: 1470) hoặc đăng nhập bằng nút Google!';
+              pinWrap.classList.remove('hidden');
+              return;
+            }
+          }
+          try {
+            await recordLogin({ name, email });
+          } catch (err) {
+            statusMsg.textContent = err.message;
+          }
+        });
+
+        document.getElementById('googleSignInBtn').addEventListener('click', async () => {
+          const statusMsg = document.getElementById('loginStatusMsg');
+          if (!fbAuth || !fbModules) {
+            statusMsg.style.color = 'var(--accent)';
+            statusMsg.textContent = '💡 Hiện chưa dán cấu hình Firebase Cloud nên bạn hãy nhập Họ tên & Gmail vào 2 ô ngay bên dưới để vào thẳng luôn nhé! (Chủ phòng Lab có thể bật nút Google 1 chạm trong mục 👑 Giám sát).';
+            document.getElementById('loginNameInput').focus();
+            return;
+          }
+          try {
+            const provider = new fbModules.authMod.GoogleAuthProvider();
+            const cred = await fbModules.authMod.signInWithPopup(fbAuth, provider);
+            const u = cred.user;
+            await recordLogin({ name: u.displayName || u.email.split('@')[0], email: u.email, photo: u.photoURL || '' });
+          } catch (err) {
+            statusMsg.style.color = 'var(--status-err)';
+            statusMsg.textContent = `⚠️ Đăng nhập Google chưa hoàn tất: ${err.message}`;
+          }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+          if (fbAuth && fbModules) { try { await fbModules.authMod.signOut(fbAuth); } catch (_) {} }
+          currentUser = null;
+          try { localStorage.removeItem(LS_SESSION); } catch (_) {}
+          document.getElementById('authGateOverlay').classList.remove('hidden');
+          refreshTopbarAuthUI();
+        });
+
+        // Guide Modal
+        document.getElementById('openGuideBtn').addEventListener('click', () => document.getElementById('guideModal').classList.remove('hidden'));
+        document.getElementById('closeGuideModalBtn').addEventListener('click', () => document.getElementById('guideModal').classList.add('hidden'));
+        document.getElementById('guideModal').addEventListener('click', e => { if (e.target.id === 'guideModal') e.target.classList.add('hidden'); });
+
+        // Admin Modal
+        document.getElementById('openAdminBtn').addEventListener('click', () => {
+          renderVisitorTable();
+          document.getElementById('adminModal').classList.remove('hidden');
+        });
+        document.getElementById('closeAdminModalBtn').addEventListener('click', () => document.getElementById('adminModal').classList.add('hidden'));
+        document.getElementById('adminModal').addEventListener('click', e => { if (e.target.id === 'adminModal') e.target.classList.add('hidden'); });
+
+        document.querySelectorAll('[data-admin-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = btn.getAttribute('data-admin-tab');
+            document.querySelectorAll('[data-admin-tab]').forEach(b => b.classList.toggle('active', b === btn));
+            document.getElementById('adminPane_visitors').classList.toggle('hidden', t !== 'visitors');
+            document.getElementById('adminPane_cloud').classList.toggle('hidden', t !== 'cloud');
+          });
+        });
+
+        const settings = getSettings();
+        const reqToggle = document.getElementById('requireApprovalToggle');
+        reqToggle.checked = Boolean(settings.requireApproval);
+        reqToggle.addEventListener('change', () => saveSettings({ requireApproval: reqToggle.checked }));
+
+        const existingCfg = getFirebaseConfig();
+        if (existingCfg) document.getElementById('firebaseConfigInput').value = JSON.stringify(existingCfg, null, 2);
+
+        document.getElementById('saveFirebaseConfigBtn').addEventListener('click', async () => {
+          const st = document.getElementById('firebaseSaveStatus');
+          try {
+            const raw = document.getElementById('firebaseConfigInput').value.trim();
+            if (!raw) {
+              localStorage.removeItem(LS_FB_CFG);
+              st.textContent = 'Đã xóa cấu hình Cloud.';
+              return;
+            }
+            const parsed = parseLooseConfig(raw);
+            localStorage.setItem(LS_FB_CFG, JSON.stringify(parsed));
+            const ok = await initFirebaseIfConfigured();
+            st.textContent = ok ? '✅ Kết nối Firebase Cloud thành công!' : '⚠️ Đã lưu nhưng không khởi tạo được kết nối.';
+          } catch (err) {
+            st.textContent = `⚠️ ${err.message}`;
+          }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', async () => {
+        bindEvents();
+        await initFirebaseIfConfigured();
+        visitorsCache = getLocalVisitors();
+        renderVisitorTable();
+        try {
+          const saved = JSON.parse(localStorage.getItem(LS_SESSION) || 'null');
+          if (saved && saved.email) {
+            currentUser = saved;
+            document.getElementById('authGateOverlay').classList.add('hidden');
+            refreshTopbarAuthUI();
+          }
+        } catch (_) {}
+      });
+
+      return { incrementChatCount, getCurrentUser: () => currentUser };
+    })();
+  </script>
+
 </body>
 </html>
