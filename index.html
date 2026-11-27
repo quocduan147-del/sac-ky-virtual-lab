@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <style>
     :root {
       --bg-app: #f5f6fa;
@@ -1050,6 +1052,34 @@
     }
     .modal-wide { max-width: 720px; max-height: 88vh; overflow-y: auto; }
     .visitor-row-blocked { opacity: 0.55; }
+    .chat-md-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+      background: var(--bg-surface);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .chat-md-table th, .chat-md-table td {
+      padding: 6px 8px;
+      border: 1px solid var(--border-subtle);
+      text-align: left;
+      vertical-align: top;
+    }
+    .chat-md-table th {
+      background: var(--accent-soft);
+      font-weight: 700;
+    }
+    .msg-bubble .katex-display {
+      margin: 7px 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+    }
+    .msg-bubble h4 {
+      margin: 8px 0 4px;
+      font-size: 0.82rem;
+    }
 
   </style>
 </head>
@@ -2245,31 +2275,120 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
         return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       },
 
+      renderMathFragment(expr, displayMode) {
+        const clean = String(expr || '').trim();
+        if (!clean) return '';
+        if (window.katex && typeof window.katex.renderToString === 'function') {
+          try {
+            return window.katex.renderToString(clean, { displayMode: Boolean(displayMode), throwOnError: false, strict: false });
+          } catch (_) {}
+        }
+        // Clean readable HTML fallback if KaTeX script hasn't loaded yet
+        let s = this.escapeHtml(clean)
+          .replace(/\\left\s*([(\[\{|])/g, '$1')
+          .replace(/\\right\s*([)\]\}\|])/g, '$1')
+          .replace(/\\text\{([^}]*)\}/g, '$1')
+          .replace(/\\mathrm\{([^}]*)\}/g, '$1')
+          .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1)/($2)')
+          .replace(/\\sqrt\{([^}]*)\}/g, '√($1)')
+          .replace(/\\times/g, '×')
+          .replace(/\\cdot/g, '·')
+          .replace(/\\approx/g, '≈')
+          .replace(/\\ge(q)?/g, '≥')
+          .replace(/\\le(q)?/g, '≤')
+          .replace(/\\neq/g, '≠')
+          .replace(/\\propto/g, '∝')
+          .replace(/\\alpha/g, 'α')
+          .replace(/\\beta/g, 'β')
+          .replace(/\\sigma/g, 'σ')
+          .replace(/\\Delta/g, 'Δ')
+          .replace(/_\{([^}]*)\}/g, '<sub>$1</sub>')
+          .replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>')
+          .replace(/_([A-Za-z0-9]+)/g, '<sub>$1</sub>')
+          .replace(/\^([A-Za-z0-9+\-]+)/g, '<sup>$1</sup>');
+        return displayMode ? `<div class="sop-box mono" style="text-align:center;margin:6px 0;">${s}</div>` : `<span class="mono" style="font-weight:600;">${s}</span>`;
+      },
+
       formatMarkdownToHtml(md) {
-        let text = this.escapeHtml(String(md || '').trim());
-        text = text.replace(/```([\s\S]*?)```/g, (_, code) => `<pre class="sop-box mono" style="overflow-x:auto;margin:6px 0;">${code.trim()}</pre>`);
-        text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
-        text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        let raw = String(md || '').trim();
+        if (!raw) return '';
+        const tokens = [];
+        const stash = htmlFrag => {
+          const key = `@@TOK_${tokens.length}@@`;
+          tokens.push(htmlFrag);
+          return key;
+        };
+
+        // 1. Stash fenced code blocks & inline code first
+        raw = raw.replace(/```([\s\S]*?)```/g, (_, code) => stash(`<pre class="sop-box mono" style="overflow-x:auto;margin:6px 0;">${this.escapeHtml(code.trim())}</pre>`));
+        raw = raw.replace(/`([^`\n]+)`/g, (_, code) => stash(`<code>${this.escapeHtml(code)}</code>`));
+
+        // 2. Stash Display Math ($$...$$ and \[...\]) and Inline Math ($...$ and \(...\))
+        raw = raw.replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => stash(this.renderMathFragment(m, true)));
+        raw = raw.replace(/\\\[([\s\S]+?)\\\]/g, (_, m) => stash(this.renderMathFragment(m, true)));
+        raw = raw.replace(/\\\(([^\n]+?)\\\)/g, (_, m) => stash(this.renderMathFragment(m, false)));
+        raw = raw.replace(/\$([^\$\n]+?)\$/g, (_, m) => stash(this.renderMathFragment(m, false)));
+
+        // 3. Escape remaining HTML & apply bold/italic
+        let text = this.escapeHtml(raw);
+        text = text.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
         text = text.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+
+        // 4. Parse lines, lists, headings, and Markdown tables
         const lines = text.split(/\r?\n/);
         const out = [];
         let inList = false;
+        let tableBuf = [];
+
+        const flushTable = () => {
+          if (tableBuf.length === 0) return;
+          const rows = tableBuf
+            .map(r => r.replace(/^\||\|$/g, '').split('|').map(c => c.trim()))
+            .filter(cells => !cells.every(c => /^[:\-\s]*$/.test(c)));
+          if (rows.length > 0) {
+            const head = rows[0].map(c => `<th>${c}</th>`).join('');
+            const body = rows.slice(1).map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
+            out.push(`<div style="overflow-x:auto;margin:6px 0;"><table class="chat-md-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`);
+          }
+          tableBuf = [];
+        };
+
         for (const rawLine of lines) {
           const line = rawLine.trim();
-          if (!line) { if (inList) { out.push('</ul>'); inList = false; } continue; }
-          if (/^[-*•]\s+/.test(line)) {
+          if (/^\|.+\|$/.test(line)) {
+            if (inList) { out.push('</ul>'); inList = false; }
+            tableBuf.push(line);
+            continue;
+          }
+          flushTable();
+          if (!line) {
+            if (inList) { out.push('</ul>'); inList = false; }
+            continue;
+          }
+          if (/^#{1,4}\s+/.test(line)) {
+            if (inList) { out.push('</ul>'); inList = false; }
+            out.push(`<h4>${line.replace(/^#{1,4}\s+/, '')}</h4>`);
+          } else if (/^[-*•]\s+/.test(line)) {
             if (!inList) { out.push('<ul>'); inList = true; }
             out.push(`<li>${line.replace(/^[-*•]\s+/, '')}</li>`);
           } else if (/^\d+[\.)]\s+/.test(line)) {
             if (!inList) { out.push('<ul>'); inList = true; }
             out.push(`<li><strong>${line.match(/^\d+[\.)]/)[0]}</strong> ${line.replace(/^\d+[\.)]\s+/, '')}</li>`);
+          } else if (/^@@TOK_\d+@@$/.test(line)) {
+            if (inList) { out.push('</ul>'); inList = false; }
+            out.push(line);
           } else {
             if (inList) { out.push('</ul>'); inList = false; }
-            out.push(`<p>${line.replace(/^#{1,4}\s+/, '')}</p>`);
+            out.push(`<p>${line}</p>`);
           }
         }
+        flushTable();
         if (inList) out.push('</ul>');
-        return out.join('');
+
+        // 5. Restore math & code tokens
+        let finalHtml = out.join('');
+        finalHtml = finalHtml.replace(/@@TOK_(\d+)@@/g, (_, idx) => tokens[Number(idx)] || '');
+        return finalHtml;
       }
     };
   </script>
