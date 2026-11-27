@@ -3221,7 +3221,16 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
     })();
   </script>
   <script>
-    window.DEFAULT_FIREBASE_CONFIG = null; // Chủ phòng Lab có thể dán firebaseConfig vào đây hoặc trong Bảng Quản Trị
+    window.DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCPEh2L_0qVsJK4iJ695LNFn-i2tby0W2g",
+      authDomain: "sacky-lab.firebaseapp.com",
+      databaseURL: "https://sacky-lab-default-rtdb.firebaseio.com",
+      projectId: "sacky-lab",
+      storageBucket: "sacky-lab.firebasestorage.app",
+      messagingSenderId: "1057739828847",
+      appId: "1:1057739828847:web:94117def1d953786a6e79a",
+      measurementId: "G-PV3LC9HYBM"
+    };
 
     window.AuthMonitor = (function () {
       const OWNER_EMAILS = ['quocduan147@gmail.com'];
@@ -3236,13 +3245,22 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
       let fbAuth = null;
       let fbModules = null;
       let visitorsCache = [];
+      let cloudRequireApproval = null;
 
       function getSettings() {
+        if (cloudRequireApproval !== null) return { requireApproval: cloudRequireApproval };
         try { return JSON.parse(localStorage.getItem(LS_SETTINGS) || '{"requireApproval":false}'); }
         catch (_) { return { requireApproval: false }; }
       }
-      function saveSettings(s) {
+      async function saveSettings(s) {
+        cloudRequireApproval = Boolean(s.requireApproval);
         try { localStorage.setItem(LS_SETTINGS, JSON.stringify(s)); } catch (_) {}
+        if (fbDb && fbModules) {
+          try {
+            const { doc, setDoc } = fbModules.fsMod;
+            await setDoc(doc(fbDb, 'sacky_settings', 'global'), { requireApproval: cloudRequireApproval }, { merge: true });
+          } catch (_) {}
+        }
       }
 
       function getLocalVisitors() {
@@ -3253,13 +3271,15 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
       }
 
       function getFirebaseConfig() {
-        if (window.DEFAULT_FIREBASE_CONFIG && window.DEFAULT_FIREBASE_CONFIG.apiKey) return window.DEFAULT_FIREBASE_CONFIG;
         try {
           const raw = localStorage.getItem(LS_FB_CFG);
-          if (!raw) return null;
-          const parsed = JSON.parse(raw);
-          return parsed && parsed.apiKey ? parsed : null;
-        } catch (_) { return null; }
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.apiKey) return parsed;
+          }
+        } catch (_) {}
+        if (window.DEFAULT_FIREBASE_CONFIG && window.DEFAULT_FIREBASE_CONFIG.apiKey) return window.DEFAULT_FIREBASE_CONFIG;
+        return null;
       }
 
       function parseLooseConfig(str) {
@@ -3284,7 +3304,16 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
           fbDb = fsMod.getFirestore(app);
           fbModules = { authMod, fsMod };
           const badge = document.getElementById('cloudSyncBadge');
-          if (badge) badge.textContent = `🟢 Đang đồng bộ trực tiếp trên Google Cloud (${cfg.projectId}) — Giám sát mọi thiết bị thời gian thực!`;
+          if (badge) badge.textContent = `🟢 Đang đồng bộ trực tiếp trên Google Cloud (${cfg.projectId}) — Mọi điện thoại/máy tính đăng nhập đều hiện ngay tại đây!`;
+
+          // Sync global approval toggle across all devices
+          fsMod.onSnapshot(fsMod.doc(fbDb, 'sacky_settings', 'global'), dSnap => {
+            if (dSnap.exists() && typeof dSnap.data().requireApproval === 'boolean') {
+              cloudRequireApproval = dSnap.data().requireApproval;
+              const reqToggle = document.getElementById('requireApprovalToggle');
+              if (reqToggle) reqToggle.checked = cloudRequireApproval;
+            }
+          }, () => {});
 
           // Real-time listener for visitors collection
           fsMod.onSnapshot(fsMod.collection(fbDb, 'sacky_visitors'), snap => {
@@ -3293,12 +3322,13 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
             rows.sort((a, b) => (b.lastSeenTs || 0) - (a.lastSeenTs || 0));
             visitorsCache = rows;
             renderVisitorTable();
-            // If current user was blocked remotely, kick out immediately
             if (currentUser && !isOwner(currentUser.email)) {
               const me = rows.find(r => r.email === currentUser.email);
-              if (me && me.status === 'blocked') forceKick('Tài khoản của bạn đã bị Chủ phòng Lab tạm khóa quyền truy cập.');
+              if (me && me.status === 'blocked') forceKick('🚫 Tài khoản của bạn đã bị Chủ phòng Lab tạm khóa quyền truy cập.');
               else if (me && me.status === 'pending') forceKick('⏳ Tài khoản của bạn đang chờ Chủ phòng Lab (Quốc Duẩn) bấm Duyệt.');
             }
+          }, err => {
+            if (badge) badge.textContent = `⚠️ Lưu ý Firestore (${err.code || 'chưa mở quyền đọc/ghi'}): Hãy bật Firestore ở chế độ Test mode trong Firebase Console.`;
           });
           return true;
         } catch (err) {
