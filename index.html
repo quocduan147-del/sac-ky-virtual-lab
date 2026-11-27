@@ -1471,9 +1471,11 @@
       <div>
         <label for="modelSelect" class="field-label">Dòng Model Gemini</label>
         <select id="modelSelect" class="select">
-          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Khuyên dùng - ~500 câu Free/ngày)</option>
-          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Tiết kiệm &amp; Ổn định)</option>
-          <option value="gemini-3.6-flash">gemini-3.6-flash (Suy luận sâu cho đề khó)</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Khuyên dùng - Nhanh &amp; Nhiều lượt Free)</option>
+          <option value="gemini-3.8-flash">gemini-3.8-flash (Suy luận mạnh - Miễn phí Free tier)</option>
+          <option value="gemini-4-hydrogen">gemini-4-hydrogen (Thế hệ Gemini 4 mới nhất - Có Free tier)</option>
+          <option value="gemini-3.6-flash">gemini-3.6-flash (Ổn định cho đề khó)</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Siêu tiết kiệm)</option>
           <option value="custom">Tự nhập mã Model khác...</option>
         </select>
         <input id="customModelInput" type="text" class="input mono hidden" style="margin-top:6px;" placeholder="VD: gemini-3.8-flash" />
@@ -2189,7 +2191,7 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
         return stats;
       },
 
-      async callGenerateContent({ systemPrompt, contents, preferredModel }) {
+      async callGenerateContent({ systemPrompt, contents, preferredModel, jsonMode = false }) {
         const apiKey = this.getApiKey();
         if (!apiKey) throw new Error('NO_API_KEY');
         const primary = preferredModel || this.getModel();
@@ -2201,7 +2203,9 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
           const url = isAqKey
             ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
             : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const payload = { contents, generationConfig: { maxOutputTokens: 2048 } };
+          const generationConfig = { maxOutputTokens: 4096 };
+          if (jsonMode) generationConfig.responseMimeType = 'application/json';
+          const payload = { contents, generationConfig };
           if (systemPrompt) payload.systemInstruction = { parts: [{ text: systemPrompt }] };
 
           try {
@@ -2259,16 +2263,48 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
         return await this.callGenerateContent({ systemPrompt: window.SLIDE_KNOWLEDGE_PROMPT, contents });
       },
 
+      safeParseJson(rawStr) {
+        let s = String(rawStr || '').replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+        const b1 = s.indexOf('{'), b2 = s.lastIndexOf('}');
+        if (b1 >= 0 && b2 > b1) s = s.slice(b1, b2 + 1);
+        try { return JSON.parse(s); } catch (_) {}
+        // Repair common unescaped LaTeX backslashes or trailing commas inside JSON strings
+        const repaired = s
+          .replace(/,\s*([}\]])/g, '$1')
+          .replace(/\\(?![bfnrtu"\\/])/g, '\\\\');
+        return JSON.parse(repaired);
+      },
+
       async parseExerciseMultimodal({ rawText, imageObj }) {
-        const schemaInstruction = `Hãy đọc đề bài Sắc ký (chữ/ảnh) kể cả chất ngoài chương trình và trả về DUY NHẤT 1 JSON:
-{"tab":"gc"|"hplc"|"ic","title":"Tên ngắn","newAnalytes":[],"selectedIds":[],"solution":{},"bugDemo":{},"sopText":"...","quantSolution":"...","slideKnowledge":"...","extraKnowledge":"..."}`;
+        const schemaInstruction = `Đọc đề bài Sắc ký (chữ hoặc ảnh đính kèm, kể cả chất ngoài chương trình) và trả về JSON hợp lệ theo mẫu:
+{
+  "tab": "gc" hoặc "hplc" hoặc "ic",
+  "title": "Tên tóm tắt ngắn gọn đề bài",
+  "newAnalytes": [
+    // Nếu đề có chất chưa có sẵn, tạo thêm:
+    // GC: {"id":"custom_1","name":"Tên chất","tag":"Ts ..., phân cực ...","type":"volatile","bp":120,"polarity":0.5,"fid":0.95,"ecd":0.05,"tcd":0.75}
+    // HPLC: {"id":"custom_1","name":"Tên chất","tag":"Mô tả","polarity":0.5,"uv":0.9,"fld":0.2,"rid":0.5,"isSugar":false}
+    // IC: {"id":"custom_1","name":"Tên ion","tag":"Điện tích","charge":-1,"affinity":2.5,"cond":0.9,"uv":0.0}
+  ],
+  "selectedIds": ["danh sách id các chất cần chọn"],
+  "solution": {
+    // Chỉ dùng đúng mã hợp lệ của tab đã chọn:
+    // GC: solvent ("none"|"hexane"|"acetone"), column ("carbowax"|"ov17"|"ov1"|"plot"), length (15|30|60), mp ("he"|"h2"|"n2"), tempMode ("iso"|"grad"), s1 (50..260), s2 (20..36), load ("normal"), detector ("fid"|"ecd"|"tcd"|"ms")
+    // HPLC: solvent ("meoh_h2o"|"hexane_lc"), column ("c18"|"silica"|"amino"), length (100|150|250), mp ("acn_buf"|"meoh_buf"|"hex_ipoh"), s1 (25..70), s2 (8..14), load ("normal"), detector ("uv"|"fld"|"rid"|"lcms")
+    // IC: solvent ("di_water"), column ("scx"|"wcx"|"sax"), length (150|250), mp ("hno3"|"tart_dipic"|"carb"|"koh"), s1 (3..8), s2 (8..12), load ("normal"), detector ("cond")
+  },
+  "bugDemo": {},
+  "sopText": "Hướng dẫn các bước vận hành chuẩn ngắn gọn",
+  "quantSolution": "Lời giải tính toán định lượng chi tiết nếu đề có số liệu (hoặc để chuỗi rỗng)",
+  "slideKnowledge": "Giải thích đối chiếu lý thuyết trong Slide bài giảng",
+  "extraKnowledge": "Kiến thức mở rộng thực tế"
+}
+LƯU Ý: Không dùng dấu ngoặc kép đôi chưa escape bên trong chuỗi văn bản JSON (dùng dấu nháy đơn ' nếu cần trích dẫn).`;
         const parts = [];
         if (imageObj && imageObj.base64 && imageObj.mimeType) parts.push({ inlineData: { mimeType: imageObj.mimeType, data: imageObj.base64 } });
-        parts.push({ text: `${schemaInstruction}\n\nĐỀ BÀI:\n${rawText || '(Đọc ảnh đính kèm)'}` });
-        const res = await this.callGenerateContent({ systemPrompt: window.SLIDE_KNOWLEDGE_PROMPT, contents: [{ role: 'user', parts }] });
-        const cleaned = res.text.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
-        const b1 = cleaned.indexOf('{'), b2 = cleaned.lastIndexOf('}');
-        return { parsed: JSON.parse(cleaned.slice(b1, b2 + 1)), stats: res.stats, modelUsed: res.modelUsed };
+        parts.push({ text: `${schemaInstruction}\n\nĐỀ BÀI:\n${rawText || '(Đọc ảnh đề bài đính kèm)'}` });
+        const res = await this.callGenerateContent({ systemPrompt: window.SLIDE_KNOWLEDGE_PROMPT, contents: [{ role: 'user', parts }], jsonMode: true });
+        return { parsed: this.safeParseJson(res.text), stats: res.stats, modelUsed: res.modelUsed };
       },
 
       escapeHtml(s) {
@@ -2484,7 +2520,7 @@ Hãy trả lời bằng tiếng Việt thân thiện, dễ hiểu, đi thẳng v
 
         el('apiKeyInput').value = window.GeminiService.getApiKey();
         const savedModel = window.GeminiService.getModel();
-        if (['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3.6-flash'].includes(savedModel)) {
+        if (['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.6-flash', 'gemini-2.5-flash-lite'].includes(savedModel)) {
           el('modelSelect').value = savedModel;
         } else {
           el('modelSelect').value = 'custom';
